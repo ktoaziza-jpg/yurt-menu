@@ -8,7 +8,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
 <style>
 :root {
   /* Палитра брендбука YURT */
@@ -16,8 +16,8 @@
   --brass: #B8975A; --gold: #E3C27E;
   --linen: #F4EFEA; --linen-2: #EBE3DA; --card: #FFFDFA;
   --ink: #221816; --muted: #6f625c; --line: #ddd2c6; --error: #a3261b; --ok: #4d7a4f;
-  --serif: 'Cormorant Garamond', Georgia, serif;
-  --sans: 'Montserrat', system-ui, sans-serif;
+  --serif: 'Cormorant Garamond', 'Noto Naskh Arabic', Georgia, serif;
+  --sans: 'Montserrat', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --top: 58px; --cats: 54px; --nav: calc(62px + env(safe-area-inset-bottom, 0px));
   /* Орнамент, как лента в печатном меню */
   --band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16'%3E%3Cpath fill='%23F4EFEA' d='M0 0h32v16H0z'/%3E%3Cpath fill='%23243f63' d='M0 0h8L0 8zM8 0h8v8zM0 8l8 8H0zM16 8v8H8z'/%3E%3Cpath fill='%23b5432e' d='M8 3l5 5-5 5-5-5z'/%3E%3Cpath fill='%23E3C27E' d='M8 6l2 2-2 2-2-2z'/%3E%3Cpath fill='%236A1B29' d='M16 0h16L24 8zM16 16l8-8 8 8z'/%3E%3Cpath fill='%23E3C27E' d='M16 3l5 5-5 5zM32 3l-5 5 5 5z'/%3E%3C/svg%3E");
@@ -38,7 +38,9 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .top { position: sticky; top: 0; z-index: 40; height: var(--top); background: var(--pomegranate); color: var(--card); }
 .top .wrap { height: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 14px; }
 .top img { height: 42px; }
-.lang { justify-self: start; border: 1.5px solid var(--gold); color: var(--gold); border-radius: 20px; padding: 6px 13px; font-size: 12px; font-weight: 700; }
+.lang { justify-self: start; display: flex; background: rgba(255,255,255,.13); border-radius: 20px; padding: 3px; }
+.lang button { min-width: 33px; height: 28px; border-radius: 14px; font-size: 12px; font-weight: 700; color: #f0dfd6; }
+.lang button.on { background: var(--gold); color: var(--pomegranate-dark); }
 .pill { justify-self: end; display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,.13); border-radius: 20px; padding: 7px 12px; font-size: 12px; font-weight: 700; }
 .pill b { color: var(--gold); }
 
@@ -48,18 +50,19 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .hero h1 { font: 700 34px/1.02 var(--serif); max-width: 58%; overflow-wrap: anywhere; }
 .hero p { margin-top: 12px; max-width: 47%; font-size: 13px; color: #f0dfd6; }
 .hero h1, .hero p, .open { position: relative; z-index: 1; }
-.hero img { position: absolute; right: -80px; top: 6px; width: min(270px, 67vw); filter: drop-shadow(0 14px 18px rgba(0,0,0,.35)); }
+.hero img { position: absolute; inset-inline-end: -80px; top: 6px; width: min(270px, 67vw); filter: drop-shadow(0 14px 18px rgba(0,0,0,.35)); }
 .open { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; font-size: 12px; font-weight: 600; }
 .open i { width: 8px; height: 8px; border-radius: 50%; background: #8fce8a; }
 .open.closed i { background: var(--gold); }
 .band { height: 16px; background: var(--band) center/32px 16px repeat-x; }
 
 /* Поиск и разделы */
-.search { position: relative; margin: 16px 14px 4px; }
-.search svg { position: absolute; left: 14px; top: 13px; color: var(--muted); }
-.search input { width: 100%; height: 48px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 0 44px 0 46px; font-size: 16px; }
+.rush { display: flex; align-items: center; gap: 12px; margin: 16px 14px 0; padding: 12px 14px; border-radius: 16px; background: #f6e6c3; color: #5d4310; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.search { position: relative; margin: 12px 14px 4px; }
+.search svg { position: absolute; inset-inline-start: 14px; top: 13px; color: var(--muted); }
+.search input { width: 100%; height: 48px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding-block: 0; padding-inline: 46px 44px; font-size: 16px; }
 .search input::placeholder { color: var(--muted); }
-.search button { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; color: var(--muted); display: grid; place-items: center; }
+.search button { position: absolute; inset-inline-end: 4px; top: 4px; width: 40px; height: 40px; color: var(--muted); display: grid; place-items: center; }
 .cats { position: sticky; top: var(--top); z-index: 30; background: var(--linen); border-bottom: 1px solid var(--line); }
 .cats .wrap { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 7px 10px; height: var(--cats); }
 .cats .wrap::-webkit-scrollbar { display: none; }
@@ -71,7 +74,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .sec h2 { font: 700 30px/1 var(--serif); color: var(--pomegranate); margin-bottom: 14px; }
 .sec > p { color: var(--muted); font-size: 13px; margin: -6px 0 14px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.hits { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px 4px; scroll-snap-type: x proximity; scroll-padding-left: 14px; }
+.hits { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px 4px; scroll-snap-type: x proximity; scroll-padding-inline-start: 14px; }
 .hits::-webkit-scrollbar { display: none; }
 .hits .card { flex: 0 0 172px; scroll-snap-align: start; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; }
@@ -107,14 +110,14 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .footer .cta { display: inline-block; margin-top: 16px; padding: 13px 20px; border-radius: 14px; background: var(--gold); color: var(--pomegranate-dark); font-weight: 700; text-decoration: none; }
 
 /* Полоса корзины и навигация */
-.bar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav) + 10px); z-index: 45; max-width: 596px; margin: 0 auto; height: 56px; border-radius: 18px; background: var(--pomegranate); color: var(--card); display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 12px; font-weight: 700; box-shadow: 0 10px 26px rgba(82,20,32,.38); }
+.bar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav) + 10px); z-index: 45; max-width: 596px; margin: 0 auto; height: 56px; border-radius: 18px; background: var(--pomegranate); color: var(--card); display: flex; align-items: center; justify-content: space-between; padding-inline: 12px 20px; font-weight: 700; box-shadow: 0 10px 26px rgba(82,20,32,.38); }
 .bar span:first-child { display: flex; align-items: center; gap: 12px; }
 .bar i { font-style: normal; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 10px; background: var(--gold); color: var(--pomegranate-dark); display: grid; place-items: center; }
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; height: var(--nav); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--card); border-top: 1px solid var(--line); }
 .nav .wrap { display: grid; grid-template-columns: repeat(4, 1fr); height: 62px; }
 .nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: 11px; font-weight: 600; position: relative; }
 .nav button.on { color: var(--pomegranate); }
-.nav em { position: absolute; top: 5px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold); color: var(--pomegranate-dark); font: 700 11px/18px var(--sans); }
+.nav em { position: absolute; top: 5px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold); color: var(--pomegranate-dark); font: 700 11px/18px var(--sans); }
 
 /* Страницы */
 .page { padding: 22px 14px 0; min-height: 70vh; }
@@ -142,7 +145,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .bonus { display: flex; align-items: center; gap: 12px; cursor: pointer; }
 .bonus div { flex: 1; font-weight: 600; } .bonus small { display: block; font-weight: 500; color: var(--muted); }
 .bonus input { appearance: none; width: 50px; height: 30px; border-radius: 15px; background: var(--line); position: relative; transition: background .2s; flex: none; cursor: pointer; }
-.bonus input::after { content: ""; position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: transform .2s; }
+.bonus input::after { content: ""; position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #fff; top: 3px; inset-inline-start: 3px; transition: transform .2s; }
 .bonus input:checked { background: var(--pomegranate); } .bonus input:checked::after { transform: translateX(20px); }
 label.f { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--muted); }
 label.f:last-child { margin-bottom: 0; }
@@ -172,16 +175,21 @@ label.f.bad input { border-color: var(--error); } label.f .e { display: none; co
 .sheet { width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; background: var(--linen); border-radius: 26px 26px 0 0; animation: up .26s cubic-bezier(.2,.8,.2,1); position: relative; }
 @keyframes up { from { transform: translateY(60px); opacity: .4; } } @keyframes fade { from { opacity: 0; } }
 .sheet .pic { height: min(270px, 38vh); border-radius: 26px 26px 0 0; } .sheet .pic.cut { padding: 20px 26px; }
-.x { position: absolute; right: 12px; top: 12px; width: 42px; height: 42px; border-radius: 50%; background: var(--card); color: var(--pomegranate); display: grid; place-items: center; z-index: 2; box-shadow: 0 2px 8px rgba(34,24,22,.18); }
+.x { position: absolute; inset-inline-end: 12px; top: 12px; width: 42px; height: 42px; border-radius: 50%; background: var(--card); color: var(--pomegranate); display: grid; place-items: center; z-index: 2; box-shadow: 0 2px 8px rgba(34,24,22,.18); }
 .sheet .in { padding: 20px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
-.sheet h2 { font: 700 30px/1.05 var(--serif); color: var(--pomegranate); padding-right: 46px; }
-.sheet .pic + .in h2 { padding-right: 0; }
+.sheet h2 { font: 700 30px/1.05 var(--serif); color: var(--pomegranate); padding-inline-end: 46px; }
+.sheet .pic + .in h2 { padding-inline-end: 0; }
 .sheet .meta { margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--muted); } .sheet .txt { margin-top: 10px; }
 .opts { margin-top: 18px; display: grid; gap: 8px; }
-.opts button { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 14px; border-radius: 14px; background: var(--card); border: 1.5px solid var(--line); font-weight: 600; text-align: left; }
+.opts button { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 14px; border-radius: 14px; background: var(--card); border: 1.5px solid var(--line); font-weight: 600; text-align: start; }
 .opts button::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); flex: none; }
 .opts button.on { border-color: var(--pomegranate); } .opts button.on::before { border: 6px solid var(--pomegranate); }
 .act { position: sticky; bottom: 0; display: flex; gap: 10px; margin-top: 20px; } .act .step { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; } .act .step button { width: 44px; height: 51px; } .act .btn { justify-content: space-between; }
+[dir=rtl] .bonus input:checked::after { transform: translateX(-20px); }
+[dir=rtl] .hero h1, [dir=rtl] .sec h2, [dir=rtl] .page h1, [dir=rtl] .sheet h2, [dir=rtl] .more h2, [dir=rtl] .me h2 { line-height: 1.4; }
+[dir=rtl] .hero h1 { font-size: 31px; }
+[dir=rtl] input[type=tel] { direction: ltr; text-align: right; }
+bdi { unicode-bidi: isolate; }
 .toast { position: fixed; left: 50%; top: calc(var(--top) + 14px); transform: translate(-50%, -90px); z-index: 80; background: var(--ink); color: var(--card); padding: 12px 18px; border-radius: 14px; font-weight: 600; transition: transform .25s; max-width: 88vw; text-align: center; visibility: hidden; }
 .toast.on { transform: translate(-50%, 0); visibility: visible; }
 @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
@@ -189,7 +197,7 @@ label.f.bad input { border-color: var(--error); } label.f .e { display: none; co
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <button class="lang" id="lang" data-a="lang"></button>
+  <div class="lang" id="lang" role="group" aria-label="Language"></div>
   <img src="assets/logo-light.png" alt="YURT">
   <button class="pill" id="pill" data-a="page" data-v="profile" hidden></button>
 </div></header>
@@ -208,131 +216,131 @@ const REVIEW_URL   = 'https://g.page/r/CWmNiDeBoWUwEBM/review';
 const PHONE        = '+966 55 285 3176';
 
 const categories = {
-  main:      { ru: 'Основные блюда',     en: 'Main Dishes' },
-  grill:     { ru: 'Гриль',              en: 'Grill' },
-  soups:     { ru: 'Супы',               en: 'Soups' },
-  platters:  { ru: 'Фирменные блюда',    en: 'Signature Platters' },
-  asian:     { ru: 'Азиатская кухня',    en: 'Asian Cuisine' },
-  lagman:    { ru: 'Лагманы',            en: 'Lagman Selection' },
-  salads:    { ru: 'Салаты',             en: 'Salads' },
-  snacks:    { ru: 'Горячие закуски',    en: 'Hot Snacks' },
-  sides:     { ru: 'Гарниры и хлеб',     en: 'Sides & Bread' },
-  desserts:  { ru: 'Чизкейки и десерты', en: 'Cheesecakes & Desserts' },
-  lemonades: { ru: 'Лимонады',           en: 'Lemonades' },
-  tea:       { ru: 'Чай',                en: 'Tea' },
-  coffee:    { ru: 'Кофе',               en: 'Coffee' },
-  drinks:    { ru: 'Напитки',            en: 'Drinks' },
-  sauces:    { ru: 'Соусы',              en: 'Sauces' },
-  sadaqa:    { ru: 'Садака',             en: 'Sadaqa' }
+  main:      { ru: 'Основные блюда',     en: 'Main Dishes', ar: 'الأطباق الرئيسية' },
+  grill:     { ru: 'Гриль',              en: 'Grill', ar: 'المشويات' },
+  soups:     { ru: 'Супы',               en: 'Soups', ar: 'الشوربات' },
+  platters:  { ru: 'Фирменные блюда',    en: 'Signature Platters', ar: 'الأطباق المميزة' },
+  asian:     { ru: 'Азиатская кухня',    en: 'Asian Cuisine', ar: 'المطبخ الآسيوي' },
+  lagman:    { ru: 'Лагманы',            en: 'Lagman Selection', ar: 'تشكيلة اللاغمان' },
+  salads:    { ru: 'Салаты',             en: 'Salads', ar: 'السلطات' },
+  snacks:    { ru: 'Горячие закуски',    en: 'Hot Snacks', ar: 'المقبلات الساخنة' },
+  sides:     { ru: 'Гарниры и хлеб',     en: 'Sides & Bread', ar: 'الأطباق الجانبية والخبز' },
+  desserts:  { ru: 'Чизкейки и десерты', en: 'Cheesecakes & Desserts', ar: 'تشيز كيك وحلويات' },
+  lemonades: { ru: 'Лимонады',           en: 'Lemonades', ar: 'ليمونادة' },
+  tea:       { ru: 'Чай',                en: 'Tea', ar: 'الشاي' },
+  coffee:    { ru: 'Кофе',               en: 'Coffee', ar: 'القهوة' },
+  drinks:    { ru: 'Напитки',            en: 'Drinks', ar: 'المشروبات' },
+  sauces:    { ru: 'Соусы',              en: 'Sauces', ar: 'الصلصات' },
+  sadaqa:    { ru: 'Садака',             en: 'Sadaqa', ar: 'صدقة' }
 };
 
 // price: цена в SAR; img: файл из assets/dishes (null: без фото); tags "hit": попадает в «Хиты»;
 // opts: варианты на выбор; key: код блюда, который знает бот; white: фото на белом фоне
 const menuItems = [
-  {"id": "plov", "cat": "main", "price": 35, "img": "plov.webp", "tags": ["meat", "hit"], "ru": {"n": "Плов из казана", "d": "Традиционный узбекский плов с говядиной, жёлтой морковью, специями и целыми головками чеснока"}, "en": {"n": "Qazan Plov", "d": "Traditional Uzbek pilaf with tender beef, sweet yellow carrots, spices and whole garlic cloves"}, "g": 350, "kcal": 670},
-  {"id": "mantu", "cat": "main", "price": 30, "img": "mantu.webp", "tags": ["meat", "hit"], "ru": {"n": "Манты · 4 шт", "d": "Паровые манты с сочным мясом, луком и специями"}, "en": {"n": "Mantu · 4 pcs", "d": "Steamed dumplings with juicy meat, onions and spices"}, "g": 230, "opts": [{"ru": "со сметаной", "en": "with sour cream"}, {"ru": "с томатным соусом", "en": "with tomato sauce"}]},
-  {"id": "kebab-20", "cat": "grill", "price": 250, "img": "kebab-20.webp", "tags": ["meat", "hit"], "ru": {"n": "Набор кебабов · 20 шт", "d": "Большое блюдо на углях: рубленое мясо и нежные кусочки, маринованный лук и зелень. Для компании"}, "en": {"n": "Kebab Selection · 20 pcs", "d": "A platter of 20 flame-grilled kebabs with pickled onions and herbs, perfect for sharing"}, "g": 3400, "kcal": 3800, "key": "k2"},
-  {"id": "ny-steak", "cat": "grill", "price": 49, "img": "ny-steak.webp", "tags": ["meat", "hit"], "ru": {"n": "Стейк Нью-Йорк", "d": "Сочный стейк на гриле с овощным гарниром"}, "en": {"n": "New York Steak", "d": "Juicy grilled strip steak with a side of vegetables"}, "g": 200, "kcal": 660},
-  {"id": "kebab-2", "cat": "grill", "price": 30, "img": "kebab-2.webp", "tags": ["meat"], "ru": {"n": "Набор кебабов · 2 шт", "d": "Два сочных кебаба с маринованным луком и зеленью"}, "en": {"n": "Kebab Selection · 2 pcs", "d": "Two juicy kebabs with pickled onions and herbs"}, "g": 340, "kcal": 380, "opts": [{"ru": "рубленое мясо", "en": "minced meat"}, {"ru": "кусочки мяса", "en": "meat chunks"}]},
-  {"id": "kofte", "cat": "grill", "price": 32, "img": "kofte.webp", "tags": ["meat", "hit"], "ru": {"n": "Кефте · 3 шт", "d": "Мясные котлетки с болгарским перцем и зеленью, внутри моцарелла"}, "en": {"n": "Kofte · 3 pcs", "d": "Minced meat fingers with peppers and herbs, filled with mozzarella"}, "g": 180, "kcal": 420},
-  {"id": "chicken-thighs", "cat": "grill", "price": 35, "img": "chicken-thighs.webp", "tags": ["meat"], "ru": {"n": "Куриные бёдра", "d": "Сочные бёдра на гриле со специями, луком и зеленью"}, "en": {"n": "Chicken Thighs", "d": "Juicy grilled chicken thighs with spices, onions and herbs"}, "g": 400, "kcal": 949},
-  {"id": "chicken-fillet", "cat": "grill", "price": 35, "img": "chicken-fillet.webp", "tags": ["meat"], "ru": {"n": "Куриное филе", "d": "Сочная куриная грудка на гриле с луком и зеленью"}, "en": {"n": "Chicken Fillet", "d": "Juicy grilled chicken breast with onions and fresh herbs"}, "g": 300, "kcal": 759},
-  {"id": "jaz-kebab", "cat": "grill", "price": 15, "img": "jaz-kebab.webp", "tags": ["meat"], "ru": {"n": "Джаз кебаб · 1 шт", "d": "Маринованная баранина с луком и зеленью"}, "en": {"n": "Jaz Kebab · 1 pc", "d": "Marinated lamb with onions and herbs"}},
-  {"id": "mol-jaz-kebab", "cat": "grill", "price": 15, "img": "mol-jaz-kebab.webp", "tags": ["meat"], "ru": {"n": "Мол Джаз кебаб · 1 шт", "d": "Маринованная говядина с луком и зеленью"}, "en": {"n": "Mol Jaz Kebab · 1 pc", "d": "Marinated beef with onions and herbs"}},
-  {"id": "lula-kebab", "cat": "grill", "price": 15, "img": "lula-kebab.webp", "tags": ["meat"], "ru": {"n": "Люля-кебаб · 1 шт", "d": "Рубленое мясо с луком, на углях"}, "en": {"n": "Minced Meat Kebab · 1 pc", "d": "Minced meat and onion, charcoal-grilled"}},
-  {"id": "chicken-shashlik", "cat": "grill", "price": 15, "img": "chicken-shashlik.webp", "tags": ["meat"], "ru": {"n": "Куриный шашлык · 1 шт", "d": "Маринованная курица с луком и зеленью"}, "en": {"n": "Chicken Shashlik · 1 pc", "d": "Marinated chicken with onions and herbs"}},
-  {"id": "chicken-wings", "cat": "grill", "price": 15, "img": "chicken-wings.webp", "tags": ["meat"], "ru": {"n": "Куриные крылышки", "d": "Пряные крылышки с луком и зеленью"}, "en": {"n": "Chicken Wings", "d": "Spiced wings with onions and herbs"}},
-  {"id": "mastava", "cat": "soups", "price": 25, "img": "mastava.webp", "tags": ["meat", "hit"], "ru": {"n": "Мастава", "d": "Наваристый узбекский суп с говядиной, рисом, овощами и специями, со сметаной"}, "en": {"n": "Mastava", "d": "Hearty Uzbek soup with beef, rice, vegetables and spices, topped with sour cream"}, "g": 350, "kcal": 260},
-  {"id": "shurpa", "cat": "soups", "price": 25, "img": "shurpa.webp", "tags": ["meat", "hit"], "ru": {"n": "Шурпа", "d": "Наваристый говяжий бульон с бараниной, картофелем, морковью, луком и кинзой"}, "en": {"n": "Shurpa", "d": "Rich beef broth with tender lamb, potatoes, carrots, onions and cilantro"}, "g": 350, "kcal": 219},
-  {"id": "okroshka", "cat": "soups", "price": 30, "img": "okroshka.webp", "tags": ["meat"], "ru": {"n": "Окрошка с говядиной", "d": "Холодный суп на кефире с говядиной, огурцами, редисом и картофелем"}, "en": {"n": "Okroshka with Beef", "d": "Chilled kefir soup with beef, cucumbers, radishes and potatoes"}, "g": 480, "kcal": 260},
-  {"id": "pelmeni", "cat": "soups", "price": 29, "img": "pelmeni.webp", "tags": ["meat"], "ru": {"n": "Пельмени", "d": "Ручная лепка, мясной фарш, сметана и укроп"}, "en": {"n": "Pelmeni", "d": "Hand-made dumplings with minced meat, sour cream and dill"}},
-  {"id": "tore-tabaq", "cat": "platters", "price": 175, "img": "tore-tabaq.webp", "tags": ["meat", "hit"], "ru": {"n": "Торе табак · на 4 персоны", "d": "Нежная баранина на кости, томлённая с картофелем и сладким перцем"}, "en": {"n": "Tore Tabaq · for 4", "d": "Tender bone-in mutton slow-braised with potatoes and peppers"}},
-  {"id": "dapanji", "cat": "platters", "price": 149, "img": "dapanji.webp", "tags": ["meat", "hit"], "ru": {"n": "Дапанжи · на 4 персоны", "d": "Курица на кости, томлённая с картофелем и перцем"}, "en": {"n": "Dapanji · for 4", "d": "Savory bone-in chicken slow-braised with potatoes and peppers"}},
-  {"id": "qazan-kebab", "cat": "asian", "price": 40, "img": "qazan-kebab.webp", "tags": ["meat", "hit"], "ru": {"n": "Казан-кебаб", "d": "Нежная обжаренная говядина с хрустящим золотистым картофелем"}, "en": {"n": "Qazan Kebab", "d": "Pan-seared tender beef with crispy golden potatoes"}},
-  {"id": "qazan-lamb-ribs", "cat": "asian", "price": 45, "img": "qazan-lamb-ribs.webp", "tags": ["meat"], "ru": {"n": "Бараньи рёбра в казане", "d": "Хрустящие рёбра ягнёнка в специях, приготовленные в казане"}, "en": {"n": "Qazan Lamb Ribs", "d": "Crispy, spice-rubbed lamb ribs slow-cooked in a qazan"}},
-  {"id": "sizzling-tabada-beef", "cat": "asian", "price": 30, "img": "sizzling-tabada-beef.webp", "tags": ["meat"], "ru": {"n": "Шипящая говядина табада", "d": "Ломтики говядины с овощами в насыщенном соусе"}, "en": {"n": "Sizzling Tabada Beef", "d": "Sliced beef stir-fried with vegetables in savory sauce"}},
-  {"id": "tabada-chicken", "cat": "asian", "price": 25, "img": "tabada-chicken.webp", "tags": ["meat"], "ru": {"n": "Курица табада", "d": "Нежная обжаренная курица с овощами в насыщенном соусе"}, "en": {"n": "Tabada Chicken", "d": "Tender stir-fried chicken with vegetables in savory sauce"}},
-  {"id": "qazan-meat-potato", "cat": "asian", "price": 23, "img": "qazan-meat-potato.webp", "tags": ["meat"], "ru": {"n": "Мясо с картофелем в казане", "d": "Обжаренная говядина с ломтиками картофеля и сладким перцем"}, "en": {"n": "Qazan Meat and Potato Fry", "d": "Stir-fried beef with sliced potatoes and peppers"}},
-  {"id": "qazan-mushrooms", "cat": "asian", "price": 28, "img": "qazan-mushrooms.webp", "tags": [], "ru": {"n": "Жареные грибы в казане", "d": "Хрустящие обжаренные грибы с чесноком, луком и специями"}, "en": {"n": "Qazan-Fried Mushrooms", "d": "Crispy stir-fried mushrooms with garlic, onions and spices"}},
-  {"id": "mogoru-lagman", "cat": "lagman", "price": 35, "img": "mogoru-lagman.webp", "tags": ["meat"], "ru": {"n": "Могору лагман", "d": "Тянутая лапша с говядиной, грибами и овощами"}, "en": {"n": "Mogoru Lagman", "d": "Hand-pulled noodles topped with beef, mushrooms and vegetables"}},
-  {"id": "homemade-lagman", "cat": "lagman", "price": 35, "img": "homemade-lagman.webp", "tags": ["meat", "hit"], "ru": {"n": "Домашний лагман", "d": "Тянутая лапша с нежной говядиной и овощами"}, "en": {"n": "Homemade Lagman", "d": "Hand-pulled noodles with tender beef and mixed vegetables"}},
-  {"id": "guiru-tsomyang", "cat": "lagman", "price": 35, "img": "guiru-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Гуйру цомян", "d": "Обжаренная тянутая лапша с говядиной и хрустящими овощами"}, "en": {"n": "Guiru Tsomyang", "d": "Stir-fried hand-pulled noodles with beef and crisp vegetables"}},
-  {"id": "suiru-tsomyang", "cat": "lagman", "price": 35, "img": "suiru-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Суйру цомян", "d": "Обжаренная тянутая лапша с тонко нарезанной говядиной и овощами"}, "en": {"n": "Suiru Tsomyang", "d": "Stir-fried hand-pulled noodles with finely sliced beef and vegetables"}},
-  {"id": "din-din-tsomyang", "cat": "lagman", "price": 35, "img": "din-din-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Дин-дин цомян", "d": "Мелко нарезанная тянутая лапша, обжаренная с кубиками говядины и овощами"}, "en": {"n": "Din Din Tsomyang", "d": "Finely chopped hand-pulled noodles stir-fried with diced beef and vegetables"}},
-  {"id": "ganbyan-tsomyang", "cat": "lagman", "price": 35, "img": "ganbyan-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Ганбян цомян", "d": "Лапша, обжаренная на сильном огне с говядиной и овощами, с дымком и лёгкой корочкой"}, "en": {"n": "Ganbyan Tsomyang", "d": "Noodles dry-fried on high heat with beef and vegetables, smoky and slightly crispy"}},
-  {"id": "ginger-lagman", "cat": "lagman", "price": 35, "img": "ginger-lagman.webp", "tags": ["meat"], "ru": {"n": "Лагман с имбирём", "d": "Упругая лапша, отдельно соус из говядины и овощей с имбирём"}, "en": {"n": "Ginger-Infused Lagman", "d": "Chewy noodles with a separate ginger-infused beef and vegetable sauce"}},
-  {"id": "qabyrga-lagman", "cat": "lagman", "price": 35, "img": "qabyrga-lagman.webp", "tags": ["meat"], "ru": {"n": "Кабырга лагман", "d": "Упругая лапша, отдельно томлёные бараньи рёбра и овощной соус"}, "en": {"n": "Qabyrğa Lagman", "d": "Chewy noodles served separately with slow-cooked lamb ribs and vegetable sauce"}},
-  {"id": "moshuru-lagman", "cat": "lagman", "price": 35, "img": "moshuru-lagman.webp", "tags": ["meat"], "ru": {"n": "Мошуру лагман", "d": "Тянутая лапша, отдельно соус с говядиной и древесными грибами"}, "en": {"n": "Moshuru Lagman", "d": "Noodles with a separate beef sauce featuring wood ear mushrooms"}},
-  {"id": "hauha-lagman", "cat": "lagman", "price": 35, "img": "hauha-lagman.webp", "tags": ["meat"], "ru": {"n": "Хауха лагман", "d": "Тянутая лапша, отдельно соус с говядиной и овощами, сверху жареное яйцо"}, "en": {"n": "Hauha Lagman", "d": "Noodles with a separate beef and vegetable sauce topped with a fried egg"}},
-  {"id": "guiru-lagman", "cat": "lagman", "price": 35, "img": "guiru-lagman.webp", "tags": ["meat"], "ru": {"n": "Гуйру лагман", "d": "Упругая лапша, отдельно томлёные бараньи рёбра и овощной соус"}, "en": {"n": "Guiru Lagman", "d": "Chewy noodles served separately with slow-cooked lamb ribs and vegetable sauce"}},
-  {"id": "suiru-lagman", "cat": "lagman", "price": 35, "img": "suiru-lagman.webp", "tags": ["meat"], "ru": {"n": "Суйру лагман", "d": "Упругая лапша, отдельно соус быстрой обжарки из говядины и овощей"}, "en": {"n": "Suiru Lagman", "d": "Chewy noodles with a separate quick-fried sauce of beef and shredded vegetables"}},
-  {"id": "greek", "cat": "salads", "price": 28, "img": "greek.webp", "tags": ["hit"], "ru": {"n": "Греческий салат", "d": "Огурцы, томаты, красный лук, оливки и фета с оливковым маслом и орегано"}, "en": {"n": "Greek Salad", "d": "Cucumbers, tomatoes, red onions, olives and feta with olive oil and oregano"}, "g": 250, "kcal": 292},
-  {"id": "bora-bora", "cat": "salads", "price": 34, "img": "bora-bora.webp", "tags": ["hit"], "ru": {"n": "Салат Бора-Бора", "d": "Обжаренные креветки, руккола, айсберг, черри и лимон, соусы терияки и Aroy"}, "en": {"n": "Bora Bora Salad", "d": "Pan-seared shrimp, arugula, iceberg, cherry tomatoes and lemon, teriyaki and Aroy sauces"}, "g": 200, "kcal": 290},
-  {"id": "caesar", "cat": "salads", "price": 28, "img": "caesar.webp", "tags": [], "ru": {"n": "Салат Цезарь", "d": "Ромэн, гренки и пармезан под пикантным соусом"}, "en": {"n": "Caesar Salad", "d": "Romaine, croutons and Parmesan in a rich, savory dressing"}, "g": 220, "kcal": 103},
-  {"id": "tulum", "cat": "salads", "price": 28, "img": "tulum.webp", "tags": [], "ru": {"n": "Салат Тулум", "d": "Зелень, грецкий орех, сыр Тулум, гранатовый соус"}, "en": {"n": "Tulum Salad", "d": "Greens, walnuts and Tulum cheese, pomegranate dressing"}, "g": 200, "kcal": 279},
-  {"id": "good-man", "cat": "salads", "price": 29, "img": "good-man.webp", "tags": ["meat"], "ru": {"n": "Салат Гуд Мэн", "d": "Говяжье филе, баклажаны в соусе Aroy, руккола"}, "en": {"n": "Good Man Salad", "d": "Beef fillet, crispy eggplant in Aroy sauce, arugula"}, "g": 250, "kcal": 303},
-  {"id": "olivier", "cat": "salads", "price": 28, "img": "olivier.webp", "tags": [], "ru": {"n": "Оливье", "d": "Картофель, горошек, яйцо, огурцы и мясо с майонезом"}, "en": {"n": "Olivier Salad", "d": "Potatoes, peas, egg, pickles and meat in mayonnaise"}, "g": 200, "kcal": 350},
-  {"id": "achichuk", "cat": "salads", "price": 12, "img": "achichuk.webp", "tags": ["spicy", "hit"], "ru": {"n": "Салат Ачичук", "d": "Тонко нарезанные томаты, красный лук, зелень и острый чили"}, "en": {"n": "Achichuk Salad", "d": "Paper-thin tomatoes, red onion and herbs with hot chili"}, "g": 200, "kcal": 82},
-  {"id": "bahor", "cat": "salads", "price": 12, "img": "bahor.webp", "tags": [], "ru": {"n": "Салат Бахор", "d": "Говядина, огурец, томат, яйцо и сыр под йогуртовой заправкой"}, "en": {"n": "Bahor Salad", "d": "Shredded beef, cucumber, tomato, egg and cheese in yogurt dressing"}, "g": 200, "kcal": 52},
-  {"id": "samsa", "cat": "snacks", "price": 7, "img": "samsa.webp", "tags": ["meat", "hit"], "ru": {"n": "Самса · 1 шт", "d": "Золотистая слоёная выпечка с сочной начинкой на ваш выбор"}, "en": {"n": "Samsa · 1 pc", "d": "Golden, flaky puff pastry with your choice of filling"}, "g": 210, "kcal": 180, "opts": [{"ru": "говядина", "en": "beef"}, {"ru": "курица с сыром", "en": "chicken & cheese"}]},
-  {"id": "cheburek", "cat": "snacks", "price": 17, "img": "cheburek.webp", "tags": ["meat", "hit"], "ru": {"n": "Чебуреки · 2 шт", "d": "Хрустящее обжаренное тесто с сочным мясным фаршем и луком"}, "en": {"n": "Cheburek · 2 pcs", "d": "Crispy golden pastry stuffed with juicy minced meat and onions"}, "g": 210, "kcal": 180},
-  {"id": "basmati", "cat": "sides", "price": 8, "img": "basmati.webp", "tags": [], "ru": {"n": "Рис Басмати", "d": ""}, "en": {"n": "Basmati Rice", "d": ""}, "g": 250, "kcal": 260},
-  {"id": "rice-veggies", "cat": "sides", "price": 8, "img": "rice-veggies.webp", "tags": [], "ru": {"n": "Рис с овощами", "d": ""}, "en": {"n": "Rice with Veggies", "d": ""}, "g": 250, "kcal": 190},
-  {"id": "fries", "cat": "sides", "price": 12, "img": "fries.webp", "tags": ["hit"], "ru": {"n": "Картошка фри", "d": ""}, "en": {"n": "French Fries", "d": ""}, "g": 200, "kcal": 340},
-  {"id": "kulcha", "cat": "sides", "price": 5, "img": "kulcha.webp", "tags": ["hit"], "ru": {"n": "Хлеб Кульча", "d": ""}, "en": {"n": "Kulcha Bread", "d": ""}, "g": 150, "kcal": 365},
-  {"id": "kunafa-pistachio", "cat": "desserts", "price": 25, "img": "kunafa-pistachio.webp", "white": true, "tags": ["hit"], "ru": {"n": "Кунафа с фисташкой", "d": "Сан-Себастьян в фисташковом креме с хрустящей кунафой"}, "en": {"n": "Kunafa Pistachio", "d": "San Sebastián in pistachio cream with crispy golden kunafa"}},
-  {"id": "san-sebastian-classic", "cat": "desserts", "price": 25, "img": "san-sebastian-classic.webp", "tags": ["hit"], "ru": {"n": "Классический Сан-Себастьян", "d": "Карамельная корочка, нежная серединка и тёплый шоколадный соус"}, "en": {"n": "Classic San Sebastián", "d": "Caramelised crust, creamy heart, warm chocolate sauce"}},
-  {"id": "golden-mango", "cat": "desserts", "price": 25, "img": "golden-mango.webp", "white": true, "tags": [], "ru": {"n": "Золотое манго", "d": "Сан-Себастьян с сочным манго и шоколадной глазурью"}, "en": {"n": "Golden Mango", "d": "San Sebastián with juicy mango and a chocolate drizzle"}},
-  {"id": "pistachio-cloud", "cat": "desserts", "price": 25, "img": "pistachio-cloud.webp", "white": true, "tags": [], "ru": {"n": "Фисташковое облако", "d": "Нежный крем-чиз под фисташковой крошкой, фисташковый крем отдельно"}, "en": {"n": "Pistachio Cloud", "d": "Silky cream cheese under pistachio crumble, pistachio cream on the side"}},
-  {"id": "royal-strawberry", "cat": "desserts", "price": 25, "img": "royal-strawberry.webp", "white": true, "tags": [], "ru": {"n": "Королевская клубника", "d": "Свежая клубника и шоколад на сливочном Сан-Себастьяне"}, "en": {"n": "Royal Strawberry", "d": "Fresh strawberries and rich chocolate over San Sebastián"}},
-  {"id": "new-york-cheesecake", "cat": "desserts", "price": 25, "img": "new-york-cheesecake.webp", "white": true, "tags": [], "ru": {"n": "Нью-Йорк чизкейк", "d": "Сливочная классика на песочной основе со свежими ягодами"}, "en": {"n": "New York Cheesecake", "d": "Velvety classic on a buttery biscuit base with fresh berries"}},
-  {"id": "san-sebastian", "cat": "desserts", "price": 25, "img": "san-sebastian.webp", "tags": [], "ru": {"n": "Сан-Себастьян с нутеллой", "d": ""}, "en": {"n": "San Sebastián with Nutella", "d": ""}, "g": 190, "kcal": 520},
-  {"id": "pistachio-cheesecake", "cat": "desserts", "price": 25, "img": "pistachio-cheesecake.webp", "tags": [], "ru": {"n": "Фисташковый чизкейк", "d": ""}, "en": {"n": "Pistachio Cheesecake", "d": ""}, "g": 190, "kcal": 520},
-  {"id": "waffles", "cat": "desserts", "price": 25, "img": "waffles.webp", "tags": [], "ru": {"n": "Бельгийские вафли", "d": ""}, "en": {"n": "Belgian Waffles", "d": ""}, "g": 400, "kcal": 600},
-  {"id": "l1", "cat": "lemonades", "price": 14, "img": "l1.webp", "tags": [], "ru": {"n": "Розовый", "d": ""}, "en": {"n": "Pink", "d": ""}},
-  {"id": "l2", "cat": "lemonades", "price": 14, "img": "l2.webp", "tags": [], "ru": {"n": "Анчан с черникой", "d": ""}, "en": {"n": "Anchan Blueberry", "d": ""}},
-  {"id": "l3", "cat": "lemonades", "price": 14, "img": "l3.webp", "tags": [], "ru": {"n": "Манго-кокос", "d": ""}, "en": {"n": "Mango Coconut", "d": ""}},
-  {"id": "l4", "cat": "lemonades", "price": 15, "img": "l4.webp", "tags": ["hit"], "ru": {"n": "Свежевыжатый апельсин", "d": ""}, "en": {"n": "Fresh Orange", "d": ""}},
-  {"id": "l5", "cat": "lemonades", "price": 25, "img": "l5.webp", "tags": [], "ru": {"n": "Ягодный лимонад", "d": ""}, "en": {"n": "Berry Lemonade", "d": ""}},
-  {"id": "l6", "cat": "lemonades", "price": 25, "img": "l6.webp", "tags": ["hit"], "ru": {"n": "Цитрусовый лимонад", "d": ""}, "en": {"n": "Citrus Lemonade", "d": ""}},
-  {"id": "tashkent-tea", "cat": "tea", "price": 17, "img": null, "tags": ["hit"], "ru": {"n": "Ташкентский чай", "d": ""}, "en": {"n": "Tashkent Tea", "d": ""}},
-  {"id": "moroccan-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Марокканский чай", "d": ""}, "en": {"n": "Moroccan Tea", "d": ""}},
-  {"id": "milk-oolong", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Молочный улун", "d": ""}, "en": {"n": "Milk Oolong", "d": ""}},
-  {"id": "ginger-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Имбирный чай", "d": ""}, "en": {"n": "Ginger Tea", "d": ""}},
-  {"id": "raspberry-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Малиновый чай", "d": ""}, "en": {"n": "Raspberry Tea", "d": ""}},
-  {"id": "kazakh-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Казахский чай", "d": ""}, "en": {"n": "Kazakh Tea", "d": ""}},
-  {"id": "green-tea", "cat": "tea", "price": 10, "img": null, "tags": [], "ru": {"n": "Зелёный чай", "d": ""}, "en": {"n": "Green Tea", "d": ""}},
-  {"id": "black-tea", "cat": "tea", "price": 12, "img": null, "tags": [], "ru": {"n": "Чёрный чай", "d": ""}, "en": {"n": "Black Tea", "d": ""}},
-  {"id": "karak", "cat": "tea", "price": 12, "img": null, "tags": [], "ru": {"n": "Карак (в чашке)", "d": ""}, "en": {"n": "Karak (in a cup)", "d": ""}},
-  {"id": "add-mint", "cat": "tea", "price": 3, "img": null, "tags": [], "ru": {"n": "К чаю: свежая мята", "d": ""}, "en": {"n": "Add-on: fresh mint", "d": ""}},
-  {"id": "add-lemon", "cat": "tea", "price": 3, "img": null, "tags": [], "ru": {"n": "К чаю: лимон", "d": ""}, "en": {"n": "Add-on: lemon", "d": ""}},
-  {"id": "add-milk", "cat": "tea", "price": 2, "img": null, "tags": [], "ru": {"n": "К чаю: концентрированное молоко", "d": ""}, "en": {"n": "Add-on: evaporated milk", "d": ""}},
-  {"id": "espresso", "cat": "coffee", "price": 10, "img": null, "tags": [], "ru": {"n": "Эспрессо", "d": ""}, "en": {"n": "Espresso", "d": ""}},
-  {"id": "espresso-long", "cat": "coffee", "price": 13, "img": null, "tags": [], "ru": {"n": "Эспрессо лонг", "d": ""}, "en": {"n": "Espresso Long", "d": ""}},
-  {"id": "americano", "cat": "coffee", "price": 12, "img": null, "tags": [], "ru": {"n": "Американо", "d": ""}, "en": {"n": "Americano", "d": ""}},
-  {"id": "cappuccino", "cat": "coffee", "price": 15, "img": null, "tags": [], "ru": {"n": "Капучино", "d": ""}, "en": {"n": "Cappuccino", "d": ""}},
-  {"id": "latte", "cat": "coffee", "price": 15, "img": null, "tags": [], "ru": {"n": "Латте", "d": ""}, "en": {"n": "Latte", "d": ""}},
-  {"id": "cold-brew", "cat": "coffee", "price": 20, "img": null, "tags": [], "ru": {"n": "Колд брю", "d": ""}, "en": {"n": "Cold Brew", "d": ""}},
-  {"id": "iced-americano", "cat": "coffee", "price": 12, "img": null, "tags": [], "ru": {"n": "Айс американо", "d": ""}, "en": {"n": "Iced Americano", "d": ""}},
-  {"id": "ice-tea", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Айс ти", "d": ""}, "en": {"n": "Ice Tea", "d": ""}},
-  {"id": "carrot-juice", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Свежевыжатый морковный сок", "d": ""}, "en": {"n": "Fresh Carrot Juice", "d": ""}},
-  {"id": "airan", "cat": "drinks", "price": 10, "img": null, "tags": [], "ru": {"n": "Айран", "d": ""}, "en": {"n": "Airan", "d": ""}},
-  {"id": "orange-juice", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Апельсиновый сок", "d": ""}, "en": {"n": "Orange Juice", "d": ""}},
-  {"id": "apple-juice", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Свежевыжатый яблочный сок", "d": ""}, "en": {"n": "Fresh Apple Juice", "d": ""}},
-  {"id": "cola", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Coca-Cola 245 мл", "d": ""}, "en": {"n": "Coca-Cola 245 ml", "d": ""}},
-  {"id": "pepsi", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Pepsi 245 мл", "d": ""}, "en": {"n": "Pepsi 245 ml", "d": ""}},
-  {"id": "7up", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "7UP 250 мл", "d": ""}, "en": {"n": "7UP 250 ml", "d": ""}},
-  {"id": "mirinda", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Mirinda 250 мл", "d": ""}, "en": {"n": "Mirinda 250 ml", "d": ""}},
-  {"id": "kinza", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Kinza 250 мл", "d": ""}, "en": {"n": "Kinza 250 ml", "d": ""}},
-  {"id": "water", "cat": "drinks", "price": 2, "img": null, "tags": [], "ru": {"n": "Вода", "d": ""}, "en": {"n": "Water", "d": ""}},
-  {"id": "sauce-nutella", "cat": "sauces", "price": 8, "img": null, "tags": [], "ru": {"n": "Соус Нутелла", "d": ""}, "en": {"n": "Nutella Sauce", "d": ""}},
-  {"id": "sauce-condensed", "cat": "sauces", "price": 8, "img": null, "tags": [], "ru": {"n": "Сгущённое молоко", "d": ""}, "en": {"n": "Condensed Milk", "d": ""}},
-  {"id": "sauce-yogurt", "cat": "sauces", "price": 3, "img": null, "tags": [], "ru": {"n": "Йогурт", "d": ""}, "en": {"n": "Yogurt", "d": ""}},
-  {"id": "sauce-chocolate", "cat": "sauces", "price": 10, "img": null, "tags": [], "ru": {"n": "Бельгийский шоколад", "d": ""}, "en": {"n": "Belgian Chocolate", "d": ""}},
-  {"id": "sauce-garlic", "cat": "sauces", "price": 2, "img": null, "tags": [], "ru": {"n": "Чесночный соус", "d": ""}, "en": {"n": "Garlic Sauce", "d": ""}},
-  {"id": "sauce-tomato", "cat": "sauces", "price": 3, "img": null, "tags": [], "ru": {"n": "Томатный соус", "d": ""}, "en": {"n": "Tomato Sauce", "d": ""}},
-  {"id": "sadaqa-40", "cat": "sadaqa", "price": 1000, "img": null, "tags": [], "ru": {"n": "Садака: кормление 40 человек", "d": ""}, "en": {"n": "Sadaqa: meals for 40 people", "d": ""}},
-  {"id": "sadaqa-20", "cat": "sadaqa", "price": 500, "img": null, "tags": [], "ru": {"n": "Садака: кормление 20 человек", "d": ""}, "en": {"n": "Sadaqa: meals for 20 people", "d": ""}}
+  {"id": "plov", "cat": "main", "price": 35, "img": "plov.webp", "tags": ["meat", "hit"], "ru": {"n": "Плов из казана", "d": "Традиционный узбекский плов с говядиной, жёлтой морковью, специями и целыми головками чеснока"}, "en": {"n": "Qazan Plov", "d": "Traditional Uzbek pilaf with tender beef, sweet yellow carrots, spices and whole garlic cloves"}, "ar": {"n": "بيلاف القازان", "d": "أرز أوزبكي تقليدي مع لحم بقري طري وجزر أصفر حلو وبهارات ورؤوس ثوم كاملة"}, "g": 350, "kcal": 670},
+  {"id": "mantu", "cat": "main", "price": 30, "img": "mantu.webp", "tags": ["meat", "hit"], "ru": {"n": "Манты · 4 шт", "d": "Паровые манты с сочным мясом, луком и специями"}, "en": {"n": "Mantu · 4 pcs", "d": "Steamed dumplings with juicy meat, onions and spices"}, "ar": {"n": "منتو · 4 حبات", "d": "فطائر مطهوة على البخار محشوة بلحم طري وبصل وبهارات"}, "g": 230, "opts": [{"ru": "со сметаной", "en": "with sour cream", "ar": "مع القشدة الحامضة"}, {"ru": "с томатным соусом", "en": "with tomato sauce", "ar": "مع صلصة الطماطم"}]},
+  {"id": "kebab-20", "cat": "grill", "price": 250, "img": "kebab-20.webp", "tags": ["meat", "hit"], "ru": {"n": "Набор кебабов · 20 шт", "d": "Большое блюдо на углях: рубленое мясо и нежные кусочки, маринованный лук и зелень. Для компании"}, "en": {"n": "Kebab Selection · 20 pcs", "d": "A platter of 20 flame-grilled kebabs with pickled onions and herbs, perfect for sharing"}, "ar": {"n": "تشكيلة الكباب · 20 قطعة", "d": "طبق كبير من الكباب المشوي على الفحم مع بصل مخلل وأعشاب طازجة، مثالي للمشاركة"}, "g": 3400, "kcal": 3800, "key": "k2"},
+  {"id": "ny-steak", "cat": "grill", "price": 49, "img": "ny-steak.webp", "tags": ["meat", "hit"], "ru": {"n": "Стейк Нью-Йорк", "d": "Сочный стейк на гриле с овощным гарниром"}, "en": {"n": "New York Steak", "d": "Juicy grilled strip steak with a side of vegetables"}, "ar": {"n": "ستيك نيويورك", "d": "ستيك مشوي طري مع خضار جانبية"}, "g": 200, "kcal": 660},
+  {"id": "kebab-2", "cat": "grill", "price": 30, "img": "kebab-2.webp", "tags": ["meat"], "ru": {"n": "Набор кебабов · 2 шт", "d": "Два сочных кебаба с маринованным луком и зеленью"}, "en": {"n": "Kebab Selection · 2 pcs", "d": "Two juicy kebabs with pickled onions and herbs"}, "ar": {"n": "كباب مختار · قطعتان", "d": "قطعتا كباب مشويتان مع بصل مخلل وأعشاب"}, "g": 340, "kcal": 380, "opts": [{"ru": "рубленое мясо", "en": "minced meat", "ar": "لحم مفروم"}, {"ru": "кусочки мяса", "en": "meat chunks", "ar": "قطع اللحم"}]},
+  {"id": "kofte", "cat": "grill", "price": 32, "img": "kofte.webp", "tags": ["meat", "hit"], "ru": {"n": "Кефте · 3 шт", "d": "Мясные котлетки с болгарским перцем и зеленью, внутри моцарелла"}, "en": {"n": "Kofte · 3 pcs", "d": "Minced meat fingers with peppers and herbs, filled with mozzarella"}, "ar": {"n": "كفتة · 3 قطع", "d": "أصابع لحم مفروم مع الفلفل والأعشاب، محشوة بجبن الموزاريلا"}, "g": 180, "kcal": 420},
+  {"id": "chicken-thighs", "cat": "grill", "price": 35, "img": "chicken-thighs.webp", "tags": ["meat"], "ru": {"n": "Куриные бёдра", "d": "Сочные бёдра на гриле со специями, луком и зеленью"}, "en": {"n": "Chicken Thighs", "d": "Juicy grilled chicken thighs with spices, onions and herbs"}, "ar": {"n": "أفخاذ الدجاج", "d": "أفخاذ دجاج مشوية طرية مع البهارات والبصل والأعشاب"}, "g": 400, "kcal": 949},
+  {"id": "chicken-fillet", "cat": "grill", "price": 35, "img": "chicken-fillet.webp", "tags": ["meat"], "ru": {"n": "Куриное филе", "d": "Сочная куриная грудка на гриле с луком и зеленью"}, "en": {"n": "Chicken Fillet", "d": "Juicy grilled chicken breast with onions and fresh herbs"}, "ar": {"n": "فيليه الدجاج", "d": "صدر دجاج مشوي طري مع البصل والأعشاب الطازجة"}, "g": 300, "kcal": 759},
+  {"id": "jaz-kebab", "cat": "grill", "price": 15, "img": "jaz-kebab.webp", "tags": ["meat"], "ru": {"n": "Джаз кебаб · 1 шт", "d": "Маринованная баранина с луком и зеленью"}, "en": {"n": "Jaz Kebab · 1 pc", "d": "Marinated lamb with onions and herbs"}, "ar": {"n": "جاز كباب (لحم غنم) · قطعة", "d": "لحم غنم متبل مع البصل والأعشاب"}},
+  {"id": "mol-jaz-kebab", "cat": "grill", "price": 15, "img": "mol-jaz-kebab.webp", "tags": ["meat"], "ru": {"n": "Мол Джаз кебаб · 1 шт", "d": "Маринованная говядина с луком и зеленью"}, "en": {"n": "Mol Jaz Kebab · 1 pc", "d": "Marinated beef with onions and herbs"}, "ar": {"n": "مول جاز كباب (لحم بقري) · قطعة", "d": "لحم بقري متبل مع البصل والأعشاب"}},
+  {"id": "lula-kebab", "cat": "grill", "price": 15, "img": "lula-kebab.webp", "tags": ["meat"], "ru": {"n": "Люля-кебаб · 1 шт", "d": "Рубленое мясо с луком, на углях"}, "en": {"n": "Minced Meat Kebab · 1 pc", "d": "Minced meat and onion, charcoal-grilled"}, "ar": {"n": "كباب لولا · قطعة", "d": "لحم مفروم مع البصل، مشوي على الفحم"}},
+  {"id": "chicken-shashlik", "cat": "grill", "price": 15, "img": "chicken-shashlik.webp", "tags": ["meat"], "ru": {"n": "Куриный шашлык · 1 шт", "d": "Маринованная курица с луком и зеленью"}, "en": {"n": "Chicken Shashlik · 1 pc", "d": "Marinated chicken with onions and herbs"}, "ar": {"n": "شاشليك الدجاج · قطعة", "d": "دجاج متبل مع البصل والأعشاب"}},
+  {"id": "chicken-wings", "cat": "grill", "price": 15, "img": "chicken-wings.webp", "tags": ["meat"], "ru": {"n": "Куриные крылышки", "d": "Пряные крылышки с луком и зеленью"}, "en": {"n": "Chicken Wings", "d": "Spiced wings with onions and herbs"}, "ar": {"n": "أجنحة الدجاج", "d": "أجنحة متبلة مع البصل والأعشاب"}},
+  {"id": "mastava", "cat": "soups", "price": 25, "img": "mastava.webp", "tags": ["meat", "hit"], "ru": {"n": "Мастава", "d": "Наваристый узбекский суп с говядиной, рисом, овощами и специями, со сметаной"}, "en": {"n": "Mastava", "d": "Hearty Uzbek soup with beef, rice, vegetables and spices, topped with sour cream"}, "ar": {"n": "شوربة ماستافا", "d": "شوربة أوزبكية غنية بلحم البقر والأرز والخضار والبهارات، مع قشدة حامضة"}, "g": 350, "kcal": 260},
+  {"id": "shurpa", "cat": "soups", "price": 25, "img": "shurpa.webp", "tags": ["meat", "hit"], "ru": {"n": "Шурпа", "d": "Наваристый говяжий бульон с бараниной, картофелем, морковью, луком и кинзой"}, "en": {"n": "Shurpa", "d": "Rich beef broth with tender lamb, potatoes, carrots, onions and cilantro"}, "ar": {"n": "شوربة شوربا", "d": "مرق لحم بقري غني مع لحم ضأن طري وبطاطس وجزر وبصل وكزبرة"}, "g": 350, "kcal": 219},
+  {"id": "okroshka", "cat": "soups", "price": 30, "img": "okroshka.webp", "tags": ["meat"], "ru": {"n": "Окрошка с говядиной", "d": "Холодный суп на кефире с говядиной, огурцами, редисом и картофелем"}, "en": {"n": "Okroshka with Beef", "d": "Chilled kefir soup with beef, cucumbers, radishes and potatoes"}, "ar": {"n": "أوكروشكا باللحم البقري", "d": "شوربة باردة بالكفير مع لحم بقري وخيار وفجل وبطاطس"}, "g": 480, "kcal": 260},
+  {"id": "pelmeni", "cat": "soups", "price": 29, "img": "pelmeni.webp", "tags": ["meat"], "ru": {"n": "Пельмени", "d": "Ручная лепка, мясной фарш, сметана и укроп"}, "en": {"n": "Pelmeni", "d": "Hand-made dumplings with minced meat, sour cream and dill"}, "ar": {"n": "شوربة بلميني الروسية", "d": "فطائر محضرة يدوياً محشوة بلحم مفروم، مع قشدة حامضة وشبت"}},
+  {"id": "tore-tabaq", "cat": "platters", "price": 175, "img": "tore-tabaq.webp", "tags": ["meat", "hit"], "ru": {"n": "Торе табак · на 4 персоны", "d": "Нежная баранина на кости, томлённая с картофелем и сладким перцем"}, "en": {"n": "Tore Tabaq · for 4", "d": "Tender bone-in mutton slow-braised with potatoes and peppers"}, "ar": {"n": "توره طباق · لأربعة أشخاص", "d": "لحم ضأن طري بالعظم مطهو ببطء مع البطاطس والفلفل الملون"}},
+  {"id": "dapanji", "cat": "platters", "price": 149, "img": "dapanji.webp", "tags": ["meat", "hit"], "ru": {"n": "Дапанжи · на 4 персоны", "d": "Курица на кости, томлённая с картофелем и перцем"}, "en": {"n": "Dapanji · for 4", "d": "Savory bone-in chicken slow-braised with potatoes and peppers"}, "ar": {"n": "دابانجي · لأربعة أشخاص", "d": "دجاج بالعظم مطهو ببطء مع البطاطس والفلفل"}},
+  {"id": "qazan-kebab", "cat": "asian", "price": 40, "img": "qazan-kebab.webp", "tags": ["meat", "hit"], "ru": {"n": "Казан-кебаб", "d": "Нежная обжаренная говядина с хрустящим золотистым картофелем"}, "en": {"n": "Qazan Kebab", "d": "Pan-seared tender beef with crispy golden potatoes"}, "ar": {"n": "قازان كباب", "d": "لحم بقري طري محمر مع بطاطس ذهبية مقرمشة"}},
+  {"id": "qazan-lamb-ribs", "cat": "asian", "price": 45, "img": "qazan-lamb-ribs.webp", "tags": ["meat"], "ru": {"n": "Бараньи рёбра в казане", "d": "Хрустящие рёбра ягнёнка в специях, приготовленные в казане"}, "en": {"n": "Qazan Lamb Ribs", "d": "Crispy, spice-rubbed lamb ribs slow-cooked in a qazan"}, "ar": {"n": "ضلوع ضأن بالقازان", "d": "ضلوع ضأن مقرمشة متبلة مطهوة ببطء في القازان"}},
+  {"id": "sizzling-tabada-beef", "cat": "asian", "price": 30, "img": "sizzling-tabada-beef.webp", "tags": ["meat"], "ru": {"n": "Шипящая говядина табада", "d": "Ломтики говядины с овощами в насыщенном соусе"}, "en": {"n": "Sizzling Tabada Beef", "d": "Sliced beef stir-fried with vegetables in savory sauce"}, "ar": {"n": "لحم تابادا البقري", "d": "شرائح لحم بقري طرية مقلية مع الخضار في صلصة شهية"}},
+  {"id": "tabada-chicken", "cat": "asian", "price": 25, "img": "tabada-chicken.webp", "tags": ["meat"], "ru": {"n": "Курица табада", "d": "Нежная обжаренная курица с овощами в насыщенном соусе"}, "en": {"n": "Tabada Chicken", "d": "Tender stir-fried chicken with vegetables in savory sauce"}, "ar": {"n": "دجاج تابادا", "d": "دجاج طري مقلي مع الخضار الملونة في صلصة شهية"}},
+  {"id": "qazan-meat-potato", "cat": "asian", "price": 23, "img": "qazan-meat-potato.webp", "tags": ["meat"], "ru": {"n": "Мясо с картофелем в казане", "d": "Обжаренная говядина с ломтиками картофеля и сладким перцем"}, "en": {"n": "Qazan Meat and Potato Fry", "d": "Stir-fried beef with sliced potatoes and peppers"}, "ar": {"n": "لحم وبطاطس بالقازان", "d": "لحم بقري مقلي مع شرائح البطاطس والفلفل الملون"}},
+  {"id": "qazan-mushrooms", "cat": "asian", "price": 28, "img": "qazan-mushrooms.webp", "tags": [], "ru": {"n": "Жареные грибы в казане", "d": "Хрустящие обжаренные грибы с чесноком, луком и специями"}, "en": {"n": "Qazan-Fried Mushrooms", "d": "Crispy stir-fried mushrooms with garlic, onions and spices"}, "ar": {"n": "فطر مقلي بالقازان", "d": "فطر مقلي مقرمش مع الثوم والبصل والبهارات"}},
+  {"id": "mogoru-lagman", "cat": "lagman", "price": 35, "img": "mogoru-lagman.webp", "tags": ["meat"], "ru": {"n": "Могору лагман", "d": "Тянутая лапша с говядиной, грибами и овощами"}, "en": {"n": "Mogoru Lagman", "d": "Hand-pulled noodles topped with beef, mushrooms and vegetables"}, "ar": {"n": "لاغمان موغورو", "d": "نودلز مسحوبة يدوياً مع لحم بقري وفطر وخضار"}},
+  {"id": "homemade-lagman", "cat": "lagman", "price": 35, "img": "homemade-lagman.webp", "tags": ["meat", "hit"], "ru": {"n": "Домашний лагман", "d": "Тянутая лапша с нежной говядиной и овощами"}, "en": {"n": "Homemade Lagman", "d": "Hand-pulled noodles with tender beef and mixed vegetables"}, "ar": {"n": "لاغمان منزلي", "d": "نودلز مسحوبة يدوياً مع لحم بقري طري وخضار مشكلة"}},
+  {"id": "guiru-tsomyang", "cat": "lagman", "price": 35, "img": "guiru-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Гуйру цомян", "d": "Обжаренная тянутая лапша с говядиной и хрустящими овощами"}, "en": {"n": "Guiru Tsomyang", "d": "Stir-fried hand-pulled noodles with beef and crisp vegetables"}, "ar": {"n": "غويرو تسوميان", "d": "نودلز مسحوبة يدوياً مقلية مع لحم بقري وخضار مقرمشة"}},
+  {"id": "suiru-tsomyang", "cat": "lagman", "price": 35, "img": "suiru-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Суйру цомян", "d": "Обжаренная тянутая лапша с тонко нарезанной говядиной и овощами"}, "en": {"n": "Suiru Tsomyang", "d": "Stir-fried hand-pulled noodles with finely sliced beef and vegetables"}, "ar": {"n": "سويرو تسوميان", "d": "نودلز مسحوبة يدوياً مقلية مع شرائح لحم بقري رفيعة وخضار"}},
+  {"id": "din-din-tsomyang", "cat": "lagman", "price": 35, "img": "din-din-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Дин-дин цомян", "d": "Мелко нарезанная тянутая лапша, обжаренная с кубиками говядины и овощами"}, "en": {"n": "Din Din Tsomyang", "d": "Finely chopped hand-pulled noodles stir-fried with diced beef and vegetables"}, "ar": {"n": "دين دين تسوميان", "d": "نودلز مقطعة ناعماً مقلية مع مكعبات اللحم البقري والخضار"}},
+  {"id": "ganbyan-tsomyang", "cat": "lagman", "price": 35, "img": "ganbyan-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Ганбян цомян", "d": "Лапша, обжаренная на сильном огне с говядиной и овощами, с дымком и лёгкой корочкой"}, "en": {"n": "Ganbyan Tsomyang", "d": "Noodles dry-fried on high heat with beef and vegetables, smoky and slightly crispy"}, "ar": {"n": "غانبيان تسوميان", "d": "نودلز مسحوبة يدوياً مقلية على نار عالية مع لحم بقري وخضار بنكهة مدخنة"}},
+  {"id": "ginger-lagman", "cat": "lagman", "price": 35, "img": "ginger-lagman.webp", "tags": ["meat"], "ru": {"n": "Лагман с имбирём", "d": "Упругая лапша, отдельно соус из говядины и овощей с имбирём"}, "en": {"n": "Ginger-Infused Lagman", "d": "Chewy noodles with a separate ginger-infused beef and vegetable sauce"}, "ar": {"n": "لاغمان بالزنجبيل", "d": "نودلز مسحوبة يدوياً تقدم مع صلصة لحم بقري وخضار بالزنجبيل على حدة"}},
+  {"id": "qabyrga-lagman", "cat": "lagman", "price": 35, "img": "qabyrga-lagman.webp", "tags": ["meat"], "ru": {"n": "Кабырга лагман", "d": "Упругая лапша, отдельно томлёные бараньи рёбра и овощной соус"}, "en": {"n": "Qabyrğa Lagman", "d": "Chewy noodles served separately with slow-cooked lamb ribs and vegetable sauce"}, "ar": {"n": "لاغمان قابيرغا", "d": "نودلز مسحوبة يدوياً تقدم مع ضلوع ضأن مطهوة ببطء وصلصة خضار على حدة"}},
+  {"id": "moshuru-lagman", "cat": "lagman", "price": 35, "img": "moshuru-lagman.webp", "tags": ["meat"], "ru": {"n": "Мошуру лагман", "d": "Тянутая лапша, отдельно соус с говядиной и древесными грибами"}, "en": {"n": "Moshuru Lagman", "d": "Noodles with a separate beef sauce featuring wood ear mushrooms"}, "ar": {"n": "لاغمان موشورو", "d": "نودلز مسحوبة يدوياً مع صلصة لحم بقري وفطر أذن الخشب على حدة"}},
+  {"id": "hauha-lagman", "cat": "lagman", "price": 35, "img": "hauha-lagman.webp", "tags": ["meat"], "ru": {"n": "Хауха лагман", "d": "Тянутая лапша, отдельно соус с говядиной и овощами, сверху жареное яйцо"}, "en": {"n": "Hauha Lagman", "d": "Noodles with a separate beef and vegetable sauce topped with a fried egg"}, "ar": {"n": "لاغمان هاوها", "d": "نودلز مسحوبة يدوياً مع صلصة لحم بقري وخضار وبيضة مقلية على حدة"}},
+  {"id": "guiru-lagman", "cat": "lagman", "price": 35, "img": "guiru-lagman.webp", "tags": ["meat"], "ru": {"n": "Гуйру лагман", "d": "Упругая лапша, отдельно томлёные бараньи рёбра и овощной соус"}, "en": {"n": "Guiru Lagman", "d": "Chewy noodles served separately with slow-cooked lamb ribs and vegetable sauce"}, "ar": {"n": "لاغمان غويرو", "d": "نودلز مسحوبة يدوياً تقدم مع ضلوع ضأن مطهوة ببطء وصلصة خضار على حدة"}},
+  {"id": "suiru-lagman", "cat": "lagman", "price": 35, "img": "suiru-lagman.webp", "tags": ["meat"], "ru": {"n": "Суйру лагман", "d": "Упругая лапша, отдельно соус быстрой обжарки из говядины и овощей"}, "en": {"n": "Suiru Lagman", "d": "Chewy noodles with a separate quick-fried sauce of beef and shredded vegetables"}, "ar": {"n": "لاغمان سويرو", "d": "نودلز مسحوبة يدوياً مع صلصة سريعة القلي من شرائح اللحم البقري والخضار على حدة"}},
+  {"id": "greek", "cat": "salads", "price": 28, "img": "greek.webp", "tags": ["hit"], "ru": {"n": "Греческий салат", "d": "Огурцы, томаты, красный лук, оливки и фета с оливковым маслом и орегано"}, "en": {"n": "Greek Salad", "d": "Cucumbers, tomatoes, red onions, olives and feta with olive oil and oregano"}, "ar": {"n": "سلطة يونانية", "d": "خيار وطماطم وبصل أحمر وزيتون وجبن فيتا مع زيت الزيتون والأوريغانو"}, "g": 250, "kcal": 292},
+  {"id": "bora-bora", "cat": "salads", "price": 34, "img": "bora-bora.webp", "tags": ["hit"], "ru": {"n": "Салат Бора-Бора", "d": "Обжаренные креветки, руккола, айсберг, черри и лимон, соусы терияки и Aroy"}, "en": {"n": "Bora Bora Salad", "d": "Pan-seared shrimp, arugula, iceberg, cherry tomatoes and lemon, teriyaki and Aroy sauces"}, "ar": {"n": "سلطة بورا بورا", "d": "روبيان محمر وجرجير وخس آيسبرغ وطماطم كرزية وليمون مع صلصتي ترياكي وأروي"}, "g": 200, "kcal": 290},
+  {"id": "caesar", "cat": "salads", "price": 28, "img": "caesar.webp", "tags": [], "ru": {"n": "Салат Цезарь", "d": "Ромэн, гренки и пармезан под пикантным соусом"}, "en": {"n": "Caesar Salad", "d": "Romaine, croutons and Parmesan in a rich, savory dressing"}, "ar": {"n": "سلطة قيصر", "d": "خس روماني وخبز محمص وجبن بارميزان مع صلصة غنية"}, "g": 220, "kcal": 103},
+  {"id": "tulum", "cat": "salads", "price": 28, "img": "tulum.webp", "tags": [], "ru": {"n": "Салат Тулум", "d": "Зелень, грецкий орех, сыр Тулум, гранатовый соус"}, "en": {"n": "Tulum Salad", "d": "Greens, walnuts and Tulum cheese, pomegranate dressing"}, "ar": {"n": "سلطة جبن التولوم", "d": "خضار ورقية وجوز وجبن التولوم مع صلصة الرمان"}, "g": 200, "kcal": 279},
+  {"id": "good-man", "cat": "salads", "price": 29, "img": "good-man.webp", "tags": ["meat"], "ru": {"n": "Салат Гуд Мэн", "d": "Говяжье филе, баклажаны в соусе Aroy, руккола"}, "en": {"n": "Good Man Salad", "d": "Beef fillet, crispy eggplant in Aroy sauce, arugula"}, "ar": {"n": "سلطة جود مان", "d": "فيليه لحم بقري وباذنجان مقرمش بصلصة أروي وجرجير"}, "g": 250, "kcal": 303},
+  {"id": "olivier", "cat": "salads", "price": 28, "img": "olivier.webp", "tags": [], "ru": {"n": "Оливье", "d": "Картофель, горошек, яйцо, огурцы и мясо с майонезом"}, "en": {"n": "Olivier Salad", "d": "Potatoes, peas, egg, pickles and meat in mayonnaise"}, "ar": {"n": "سلطة روسية (أوليفييه)", "d": "بطاطس وبازلاء وبيض ومخلل ولحم مع المايونيز"}, "g": 200, "kcal": 350},
+  {"id": "achichuk", "cat": "salads", "price": 12, "img": "achichuk.webp", "tags": ["spicy", "hit"], "ru": {"n": "Салат Ачичук", "d": "Тонко нарезанные томаты, красный лук, зелень и острый чили"}, "en": {"n": "Achichuk Salad", "d": "Paper-thin tomatoes, red onion and herbs with hot chili"}, "ar": {"n": "سلطة أتشيتشوك", "d": "شرائح رقيقة من الطماطم والبصل الأحمر مع الأعشاب والفلفل الحار"}, "g": 200, "kcal": 82},
+  {"id": "bahor", "cat": "salads", "price": 12, "img": "bahor.webp", "tags": [], "ru": {"n": "Салат Бахор", "d": "Говядина, огурец, томат, яйцо и сыр под йогуртовой заправкой"}, "en": {"n": "Bahor Salad", "d": "Shredded beef, cucumber, tomato, egg and cheese in yogurt dressing"}, "ar": {"n": "سلطة بهور", "d": "لحم بقري وخيار وطماطم وبيض وجبن مع صلصة الزبادي"}, "g": 200, "kcal": 52},
+  {"id": "samsa", "cat": "snacks", "price": 7, "img": "samsa.webp", "tags": ["meat", "hit"], "ru": {"n": "Самса · 1 шт", "d": "Золотистая слоёная выпечка с сочной начинкой на ваш выбор"}, "en": {"n": "Samsa · 1 pc", "d": "Golden, flaky puff pastry with your choice of filling"}, "ar": {"n": "سمبوسة سامسا · قطعة", "d": "عجينة مورقة ذهبية مع حشوة من اختيارك"}, "g": 210, "kcal": 180, "opts": [{"ru": "говядина", "en": "beef", "ar": "لحم بقري"}, {"ru": "курица с сыром", "en": "chicken & cheese", "ar": "دجاج وجبن"}]},
+  {"id": "cheburek", "cat": "snacks", "price": 17, "img": "cheburek.webp", "tags": ["meat", "hit"], "ru": {"n": "Чебуреки · 2 шт", "d": "Хрустящее обжаренное тесто с сочным мясным фаршем и луком"}, "en": {"n": "Cheburek · 2 pcs", "d": "Crispy golden pastry stuffed with juicy minced meat and onions"}, "ar": {"n": "تشيبوريك · قطعتان", "d": "عجينة ذهبية مقرمشة محشوة بلحم مفروم طري وبصل"}, "g": 210, "kcal": 180},
+  {"id": "basmati", "cat": "sides", "price": 8, "img": "basmati.webp", "tags": [], "ru": {"n": "Рис Басмати", "d": ""}, "en": {"n": "Basmati Rice", "d": ""}, "ar": {"n": "أرز بسمتي", "d": ""}, "g": 250, "kcal": 260},
+  {"id": "rice-veggies", "cat": "sides", "price": 8, "img": "rice-veggies.webp", "tags": [], "ru": {"n": "Рис с овощами", "d": ""}, "en": {"n": "Rice with Veggies", "d": ""}, "ar": {"n": "أرز بالخضار المشكلة", "d": ""}, "g": 250, "kcal": 190},
+  {"id": "fries", "cat": "sides", "price": 12, "img": "fries.webp", "tags": ["hit"], "ru": {"n": "Картошка фри", "d": ""}, "en": {"n": "French Fries", "d": ""}, "ar": {"n": "بطاطس مقلية", "d": ""}, "g": 200, "kcal": 340},
+  {"id": "kulcha", "cat": "sides", "price": 5, "img": "kulcha.webp", "tags": ["hit"], "ru": {"n": "Хлеб Кульча", "d": ""}, "en": {"n": "Kulcha Bread", "d": ""}, "ar": {"n": "خبز كلتشا", "d": ""}, "g": 150, "kcal": 365},
+  {"id": "kunafa-pistachio", "cat": "desserts", "price": 25, "img": "kunafa-pistachio.webp", "white": true, "tags": ["hit"], "ru": {"n": "Кунафа с фисташкой", "d": "Сан-Себастьян в фисташковом креме с хрустящей кунафой"}, "en": {"n": "Kunafa Pistachio", "d": "San Sebastián in pistachio cream with crispy golden kunafa"}, "ar": {"n": "كنافة بالفستق", "d": "سان سيباستيان بكريمة الفستق مع كنافة ذهبية مقرمشة"}},
+  {"id": "san-sebastian-classic", "cat": "desserts", "price": 25, "img": "san-sebastian-classic.webp", "tags": ["hit"], "ru": {"n": "Классический Сан-Себастьян", "d": "Карамельная корочка, нежная серединка и тёплый шоколадный соус"}, "en": {"n": "Classic San Sebastián", "d": "Caramelised crust, creamy heart, warm chocolate sauce"}, "ar": {"n": "سان سيباستيان كلاسيك", "d": "قشرة مكرملة وقلب كريمي مع صلصة شوكولاتة دافئة"}},
+  {"id": "golden-mango", "cat": "desserts", "price": 25, "img": "golden-mango.webp", "white": true, "tags": [], "ru": {"n": "Золотое манго", "d": "Сан-Себастьян с сочным манго и шоколадной глазурью"}, "en": {"n": "Golden Mango", "d": "San Sebastián with juicy mango and a chocolate drizzle"}, "ar": {"n": "سان سيباستيان بالمانجو", "d": "سان سيباستيان مع مانجو طازجة ورشة من الشوكولاتة"}},
+  {"id": "pistachio-cloud", "cat": "desserts", "price": 25, "img": "pistachio-cloud.webp", "white": true, "tags": [], "ru": {"n": "Фисташковое облако", "d": "Нежный крем-чиз под фисташковой крошкой, фисташковый крем отдельно"}, "en": {"n": "Pistachio Cloud", "d": "Silky cream cheese under pistachio crumble, pistachio cream on the side"}, "ar": {"n": "كريم تشيز بالفستق", "d": "جبن كريمي ناعم مع فتات الفستق، وكريمة الفستق على حدة"}},
+  {"id": "royal-strawberry", "cat": "desserts", "price": 25, "img": "royal-strawberry.webp", "white": true, "tags": [], "ru": {"n": "Королевская клубника", "d": "Свежая клубника и шоколад на сливочном Сан-Себастьяне"}, "en": {"n": "Royal Strawberry", "d": "Fresh strawberries and rich chocolate over San Sebastián"}, "ar": {"n": "سان سيباستيان بالفراولة", "d": "فراولة طازجة وشوكولاتة غنية فوق سان سيباستيان الكريمي"}},
+  {"id": "new-york-cheesecake", "cat": "desserts", "price": 25, "img": "new-york-cheesecake.webp", "white": true, "tags": [], "ru": {"n": "Нью-Йорк чизкейк", "d": "Сливочная классика на песочной основе со свежими ягодами"}, "en": {"n": "New York Cheesecake", "d": "Velvety classic on a buttery biscuit base with fresh berries"}, "ar": {"n": "تشيز كيك نيويورك", "d": "تشيز كيك كلاسيكي ناعم على قاعدة بسكويت بالزبدة مع توت طازج"}},
+  {"id": "san-sebastian", "cat": "desserts", "price": 25, "img": "san-sebastian.webp", "tags": [], "ru": {"n": "Сан-Себастьян с нутеллой", "d": ""}, "en": {"n": "San Sebastián with Nutella", "d": ""}, "ar": {"n": "سان سيباستيان مع نوتيلا", "d": ""}, "g": 190, "kcal": 520},
+  {"id": "pistachio-cheesecake", "cat": "desserts", "price": 25, "img": "pistachio-cheesecake.webp", "tags": [], "ru": {"n": "Фисташковый чизкейк", "d": ""}, "en": {"n": "Pistachio Cheesecake", "d": ""}, "ar": {"n": "تشيز كيك الفستق الحلبي", "d": ""}, "g": 190, "kcal": 520},
+  {"id": "waffles", "cat": "desserts", "price": 25, "img": "waffles.webp", "tags": [], "ru": {"n": "Бельгийские вафли", "d": ""}, "en": {"n": "Belgian Waffles", "d": ""}, "ar": {"n": "وافل بلجيكي", "d": ""}, "g": 400, "kcal": 600},
+  {"id": "l1", "cat": "lemonades", "price": 14, "img": "l1.webp", "tags": [], "ru": {"n": "Розовый", "d": ""}, "en": {"n": "Pink", "d": ""}, "ar": {"n": "ماتشا بينك", "d": ""}},
+  {"id": "l2", "cat": "lemonades", "price": 14, "img": "l2.webp", "tags": [], "ru": {"n": "Анчан с черникой", "d": ""}, "en": {"n": "Anchan Blueberry", "d": ""}, "ar": {"n": "ماتشا أنشان بالتوت الأزرق", "d": ""}},
+  {"id": "l3", "cat": "lemonades", "price": 14, "img": "l3.webp", "tags": [], "ru": {"n": "Манго-кокос", "d": ""}, "en": {"n": "Mango Coconut", "d": ""}, "ar": {"n": "ماتشا مانجو وجوز الهند", "d": ""}},
+  {"id": "l4", "cat": "lemonades", "price": 15, "img": "l4.webp", "tags": ["hit"], "ru": {"n": "Свежевыжатый апельсин", "d": ""}, "en": {"n": "Fresh Orange", "d": ""}, "ar": {"n": "عصير برتقال طازج", "d": ""}},
+  {"id": "l5", "cat": "lemonades", "price": 25, "img": "l5.webp", "tags": [], "ru": {"n": "Ягодный лимонад", "d": ""}, "en": {"n": "Berry Lemonade", "d": ""}, "ar": {"n": "ليمونادة بالتوت", "d": ""}},
+  {"id": "l6", "cat": "lemonades", "price": 25, "img": "l6.webp", "tags": ["hit"], "ru": {"n": "Цитрусовый лимонад", "d": ""}, "en": {"n": "Citrus Lemonade", "d": ""}, "ar": {"n": "ليمونادة الحمضيات", "d": ""}},
+  {"id": "tashkent-tea", "cat": "tea", "price": 17, "img": null, "tags": ["hit"], "ru": {"n": "Ташкентский чай", "d": ""}, "en": {"n": "Tashkent Tea", "d": ""}, "ar": {"n": "شاي طشقند", "d": ""}},
+  {"id": "moroccan-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Марокканский чай", "d": ""}, "en": {"n": "Moroccan Tea", "d": ""}, "ar": {"n": "شاي مغربي", "d": ""}},
+  {"id": "milk-oolong", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Молочный улун", "d": ""}, "en": {"n": "Milk Oolong", "d": ""}, "ar": {"n": "شاي أولونغ الحليبي", "d": ""}},
+  {"id": "ginger-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Имбирный чай", "d": ""}, "en": {"n": "Ginger Tea", "d": ""}, "ar": {"n": "شاي الزنجبيل", "d": ""}},
+  {"id": "raspberry-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Малиновый чай", "d": ""}, "en": {"n": "Raspberry Tea", "d": ""}, "ar": {"n": "شاي توت العليق", "d": ""}},
+  {"id": "kazakh-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Казахский чай", "d": ""}, "en": {"n": "Kazakh Tea", "d": ""}, "ar": {"n": "شاي كازاخي", "d": ""}},
+  {"id": "green-tea", "cat": "tea", "price": 10, "img": null, "tags": [], "ru": {"n": "Зелёный чай", "d": ""}, "en": {"n": "Green Tea", "d": ""}, "ar": {"n": "شاي أخضر", "d": ""}},
+  {"id": "black-tea", "cat": "tea", "price": 12, "img": null, "tags": [], "ru": {"n": "Чёрный чай", "d": ""}, "en": {"n": "Black Tea", "d": ""}, "ar": {"n": "شاي أسود", "d": ""}},
+  {"id": "karak", "cat": "tea", "price": 12, "img": null, "tags": [], "ru": {"n": "Карак (в чашке)", "d": ""}, "en": {"n": "Karak (in a cup)", "d": ""}, "ar": {"n": "شاي كرك (كوب)", "d": ""}},
+  {"id": "add-mint", "cat": "tea", "price": 3, "img": null, "tags": [], "ru": {"n": "К чаю: свежая мята", "d": ""}, "en": {"n": "Add-on: fresh mint", "d": ""}, "ar": {"n": "إضافة للشاي: نعناع طازج", "d": ""}},
+  {"id": "add-lemon", "cat": "tea", "price": 3, "img": null, "tags": [], "ru": {"n": "К чаю: лимон", "d": ""}, "en": {"n": "Add-on: lemon", "d": ""}, "ar": {"n": "إضافة للشاي: ليمون", "d": ""}},
+  {"id": "add-milk", "cat": "tea", "price": 2, "img": null, "tags": [], "ru": {"n": "К чаю: концентрированное молоко", "d": ""}, "en": {"n": "Add-on: evaporated milk", "d": ""}, "ar": {"n": "إضافة للشاي: حليب مبخر", "d": ""}},
+  {"id": "espresso", "cat": "coffee", "price": 10, "img": null, "tags": [], "ru": {"n": "Эспрессо", "d": ""}, "en": {"n": "Espresso", "d": ""}, "ar": {"n": "قهوة إسبريسو", "d": ""}},
+  {"id": "espresso-long", "cat": "coffee", "price": 13, "img": null, "tags": [], "ru": {"n": "Эспрессо лонг", "d": ""}, "en": {"n": "Espresso Long", "d": ""}, "ar": {"n": "إسبريسو طويل", "d": ""}},
+  {"id": "americano", "cat": "coffee", "price": 12, "img": null, "tags": [], "ru": {"n": "Американо", "d": ""}, "en": {"n": "Americano", "d": ""}, "ar": {"n": "قهوة أمريكانو", "d": ""}},
+  {"id": "cappuccino", "cat": "coffee", "price": 15, "img": null, "tags": [], "ru": {"n": "Капучино", "d": ""}, "en": {"n": "Cappuccino", "d": ""}, "ar": {"n": "كابتشينو", "d": ""}},
+  {"id": "latte", "cat": "coffee", "price": 15, "img": null, "tags": [], "ru": {"n": "Латте", "d": ""}, "en": {"n": "Latte", "d": ""}, "ar": {"n": "قهوة لاتيه", "d": ""}},
+  {"id": "cold-brew", "cat": "coffee", "price": 20, "img": null, "tags": [], "ru": {"n": "Колд брю", "d": ""}, "en": {"n": "Cold Brew", "d": ""}, "ar": {"n": "كولد برو", "d": ""}},
+  {"id": "iced-americano", "cat": "coffee", "price": 12, "img": null, "tags": [], "ru": {"n": "Айс американо", "d": ""}, "en": {"n": "Iced Americano", "d": ""}, "ar": {"n": "أمريكانو مثلج", "d": ""}},
+  {"id": "ice-tea", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Айс ти", "d": ""}, "en": {"n": "Ice Tea", "d": ""}, "ar": {"n": "شاي مثلج", "d": ""}},
+  {"id": "carrot-juice", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Свежевыжатый морковный сок", "d": ""}, "en": {"n": "Fresh Carrot Juice", "d": ""}, "ar": {"n": "عصير جزر طازج", "d": ""}},
+  {"id": "airan", "cat": "drinks", "price": 10, "img": null, "tags": [], "ru": {"n": "Айран", "d": ""}, "en": {"n": "Airan", "d": ""}, "ar": {"n": "لبن عيران", "d": ""}},
+  {"id": "orange-juice", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Апельсиновый сок", "d": ""}, "en": {"n": "Orange Juice", "d": ""}, "ar": {"n": "عصير برتقال", "d": ""}},
+  {"id": "apple-juice", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Свежевыжатый яблочный сок", "d": ""}, "en": {"n": "Fresh Apple Juice", "d": ""}, "ar": {"n": "عصير تفاح طازج", "d": ""}},
+  {"id": "cola", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Coca-Cola 245 мл", "d": ""}, "en": {"n": "Coca-Cola 245 ml", "d": ""}, "ar": {"n": "كوكا كولا 245 مل", "d": ""}},
+  {"id": "pepsi", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Pepsi 245 мл", "d": ""}, "en": {"n": "Pepsi 245 ml", "d": ""}, "ar": {"n": "بيبسي 245 مل", "d": ""}},
+  {"id": "7up", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "7UP 250 мл", "d": ""}, "en": {"n": "7UP 250 ml", "d": ""}, "ar": {"n": "سفن أب 250 مل", "d": ""}},
+  {"id": "mirinda", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Mirinda 250 мл", "d": ""}, "en": {"n": "Mirinda 250 ml", "d": ""}, "ar": {"n": "ميرندا 250 مل", "d": ""}},
+  {"id": "kinza", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Kinza 250 мл", "d": ""}, "en": {"n": "Kinza 250 ml", "d": ""}, "ar": {"n": "كينزا 250 مل", "d": ""}},
+  {"id": "water", "cat": "drinks", "price": 2, "img": null, "tags": [], "ru": {"n": "Вода", "d": ""}, "en": {"n": "Water", "d": ""}, "ar": {"n": "مياه معدنية", "d": ""}},
+  {"id": "sauce-nutella", "cat": "sauces", "price": 8, "img": null, "tags": [], "ru": {"n": "Соус Нутелла", "d": ""}, "en": {"n": "Nutella Sauce", "d": ""}, "ar": {"n": "صوص نوتيلا", "d": ""}},
+  {"id": "sauce-condensed", "cat": "sauces", "price": 8, "img": null, "tags": [], "ru": {"n": "Сгущённое молоко", "d": ""}, "en": {"n": "Condensed Milk", "d": ""}, "ar": {"n": "حليب مكثف محلى", "d": ""}},
+  {"id": "sauce-yogurt", "cat": "sauces", "price": 3, "img": null, "tags": [], "ru": {"n": "Йогурт", "d": ""}, "en": {"n": "Yogurt", "d": ""}, "ar": {"n": "زبادي طازج", "d": ""}},
+  {"id": "sauce-chocolate", "cat": "sauces", "price": 10, "img": null, "tags": [], "ru": {"n": "Бельгийский шоколад", "d": ""}, "en": {"n": "Belgian Chocolate", "d": ""}, "ar": {"n": "شوكولاتة بلجيكية", "d": ""}},
+  {"id": "sauce-garlic", "cat": "sauces", "price": 2, "img": null, "tags": [], "ru": {"n": "Чесночный соус", "d": ""}, "en": {"n": "Garlic Sauce", "d": ""}, "ar": {"n": "صلصة الثوم", "d": ""}},
+  {"id": "sauce-tomato", "cat": "sauces", "price": 3, "img": null, "tags": [], "ru": {"n": "Томатный соус", "d": ""}, "en": {"n": "Tomato Sauce", "d": ""}, "ar": {"n": "صلصة الطماطم", "d": ""}},
+  {"id": "sadaqa-40", "cat": "sadaqa", "price": 1000, "img": null, "tags": [], "ru": {"n": "Садака: кормление 40 человек", "d": ""}, "en": {"n": "Sadaqa: meals for 40 people", "d": ""}, "ar": {"n": "صدقة: إطعام 40 شخصاً", "d": ""}},
+  {"id": "sadaqa-20", "cat": "sadaqa", "price": 500, "img": null, "tags": [], "ru": {"n": "Садака: кормление 20 человек", "d": ""}, "en": {"n": "Sadaqa: meals for 20 people", "d": ""}, "ar": {"n": "صدقة: إطعام 20 شخصاً", "d": ""}}
 ];
 // Что посоветовать в корзине (пары из печатного меню)
 const PAIRS = { plov: 'achichuk', achichuk: 'plov', mantu: 'achichuk', okroshka: 'samsa', 'kebab-2': 'rice-veggies',
@@ -340,7 +348,7 @@ const PAIRS = { plov: 'achichuk', achichuk: 'plov', mantu: 'achichuk', okroshka:
 const PAIR_DEFAULT = ['kulcha', 'samsa', 'l6', 'san-sebastian-classic'];
 
 const TEXT = {
-  ru: { hello: 'Добро пожаловать', tag: 'Плов из казана, лагманы ручной вытяжки и кебабы на углях', openTill: 'Открыто до 23:00', closed: 'Сейчас закрыто, откроемся в 11:00',
+  ru: { hello: 'Добро пожаловать', tag: 'Плов из казана, лагманы ручной вытяжки и кебабы на углях', openTill: 'Открыто до 23:00', closed: 'Сейчас закрыто, откроемся в 11:00', rush: 'С 13 до 15 и с 20 до 21 доставка дольше, лучше заказать пораньше.',
         search: 'Найти блюдо', notFound: 'Ничего не нашлось. Попробуйте другое слово.', hits: 'Хиты', menu: 'Меню', cart: 'Корзина', orders: 'Заказы', profile: 'Кабинет',
         sadaqa: 'Кормление людей. Доставка не добавляется, детали уточнит наш сотрудник.', review: 'Оставить отзыв в Google', hours: '11:00 — 23:00', g: 'г', kcal: 'ккал',
         add: 'Добавить', added: 'Добавлено в корзину', close: 'Закрыть', emptyCart: 'В корзине пока пусто', toMenu: 'Выбрать блюда', delivery: 'Доставка', pickup: 'Самовывоз', more: 'К этому подойдёт',
@@ -350,7 +358,7 @@ const TEXT = {
         fail: 'Заказ не отправлен. Попробуйте ещё раз или позвоните: ', geoFail: 'Не получилось определить место. Напишите адрес.', noOrders: 'Здесь появятся ваши заказы', openBot: 'Чтобы видеть бонусы и заказы, напишите боту /start и откройте меню новой кнопкой.',
         loadFail: 'Не получилось загрузить. Проверьте интернет.', retry: 'Обновить', repeat: 'Повторить заказ', repeatPart: 'Части блюд больше нет в меню', order: 'Заказ', guest: 'Гость', balance: 'Ваши бонусы', balanceNote: '5% с каждого выполненного заказа. 1 бонус = 1 SAR.', count: 'Заказов', cashback: 'Кэшбэк', sadaqaType: 'Садака',
         s: { new: 'Ждёт подтверждения', accepted: 'Готовится', delivering: 'В пути', ready: 'Готов к выдаче', cancelled: 'Отменён' }, sadaqaOk: 'Принята' },
-  en: { hello: 'Welcome', tag: 'Qazan plov, hand-pulled lagman and charcoal kebabs', openTill: 'Open until 11 PM', closed: 'Closed now, we open at 11 AM',
+  en: { hello: 'Welcome', tag: 'Qazan plov, hand-pulled lagman and charcoal kebabs', openTill: 'Open until 11 PM', closed: 'Closed now, we open at 11 AM', rush: 'Delivery takes longer from 1 to 3 PM and from 8 to 9 PM, so it is best to order early.',
         search: 'Find a dish', notFound: 'Nothing found. Try another word.', hits: 'Favourites', menu: 'Menu', cart: 'Cart', orders: 'Orders', profile: 'Profile',
         sadaqa: 'Feeding people. No delivery fee, our team will contact you with the details.', review: 'Review us on Google', hours: '11 AM — 11 PM', g: 'g', kcal: 'kcal',
         add: 'Add', added: 'Added to cart', close: 'Close', emptyCart: 'Your cart is empty', toMenu: 'Browse the menu', delivery: 'Delivery', pickup: 'Pickup', more: 'Goes well with it',
@@ -359,10 +367,21 @@ const TEXT = {
         items: 'Items', discount: 'Bonuses', total: 'Total', submit: 'Place order', sending: 'Sending…', closedNote: 'We are closed now. Your order will be seen after we open at 11 AM.',
         fail: 'Your order was not sent. Please try again or call ', geoFail: 'Could not get your location. Please type the address.', noOrders: 'Your orders will appear here', openBot: 'To see bonuses and orders, send /start to the bot and open the menu with the new button.',
         loadFail: 'Could not load. Check your connection.', retry: 'Refresh', repeat: 'Order again', repeatPart: 'Some dishes are no longer on the menu', order: 'Order', guest: 'Guest', balance: 'Your bonuses', balanceNote: '5% back from every completed order. 1 bonus = 1 SAR.', count: 'Orders', cashback: 'Cashback', sadaqaType: 'Sadaqa',
-        s: { new: 'Awaiting confirmation', accepted: 'Being prepared', delivering: 'On its way', ready: 'Ready for pickup', cancelled: 'Cancelled' }, sadaqaOk: 'Accepted' }
+        s: { new: 'Awaiting confirmation', accepted: 'Being prepared', delivering: 'On its way', ready: 'Ready for pickup', cancelled: 'Cancelled' }, sadaqaOk: 'Accepted' },
+  ar: { hello: 'أهلاً وسهلاً', tag: 'بيلاف القازان ولاغمان محضر يدوياً وكباب على الفحم', openTill: 'مفتوح حتى 11 مساءً', closed: 'مغلق الآن، نفتح الساعة 11 صباحاً', rush: 'يستغرق التوصيل وقتاً أطول من 1 إلى 3 بعد الظهر ومن 8 إلى 9 مساءً، ننصح بالطلب مبكراً.',
+        search: 'ابحث عن طبق', notFound: 'لا توجد نتائج. جرّب كلمة أخرى.', hits: 'الأكثر طلباً', menu: 'القائمة', cart: 'السلة', orders: 'الطلبات', profile: 'حسابي',
+        sadaqa: 'إطعام الطعام. بدون رسوم توصيل، وسيتواصل معك فريقنا لتأكيد التفاصيل.', review: 'قيّمنا على Google', hours: '11 صباحاً — 11 مساءً', g: 'غ', kcal: 'سعرة',
+        add: 'إضافة', added: 'أضيف إلى السلة', close: 'إغلاق', emptyCart: 'سلتك فارغة', toMenu: 'تصفح القائمة', delivery: 'توصيل', pickup: 'استلام من المطعم', more: 'يناسب طلبك',
+        useBonus: 'استخدام الرصيد', avail: 'المتاح', name: 'الاسم', phone: 'رقم الجوال', address: 'العنوان أو رابط الخريطة', geo: 'تحديد موقعي', time: 'وقت الاستلام', comment: 'ملاحظة على الطلب (اختياري)',
+        needName: 'اكتب اسمك', needPhone: 'اكتب رقم الجوال كاملاً', needAddress: 'اكتب العنوان', needTime: 'اختر الوقت', pay: 'الدفع عند الاستلام', cash: 'نقداً', card: 'بطاقة / مدى',
+        items: 'الأطباق', discount: 'الرصيد المستخدم', total: 'الإجمالي', submit: 'تأكيد الطلب', sending: 'جارٍ الإرسال…', closedNote: 'نحن مغلقون الآن. سنطّلع على طلبك بعد الافتتاح الساعة 11 صباحاً.',
+        fail: 'لم يتم إرسال الطلب. حاول مرة أخرى أو اتصل بنا: ', geoFail: 'تعذر تحديد الموقع. اكتب العنوان من فضلك.', noOrders: 'ستظهر طلباتك هنا', openBot: 'لعرض رصيدك وطلباتك، أرسل ‎/start إلى البوت وافتح القائمة من الزر الجديد.',
+        loadFail: 'تعذر التحميل. تحقق من الاتصال بالإنترنت.', retry: 'تحديث', repeat: 'إعادة الطلب', repeatPart: 'بعض الأطباق لم تعد في القائمة', order: 'طلب', guest: 'ضيف', balance: 'رصيد المكافآت', balanceNote: 'نعيد لك 5% من كل طلب مكتمل. كل نقطة = 1 ريال.', count: 'عدد الطلبات', cashback: 'الاسترداد', sadaqaType: 'صدقة',
+        s: { new: 'بانتظار التأكيد', accepted: 'قيد التحضير', delivering: 'في الطريق', ready: 'جاهز للاستلام', cancelled: 'ملغي' }, sadaqaOk: 'مقبولة' }
 };
 
 const ICON = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   menu: '<path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M18 3c-2 1-3 4-3 7 0 2 1 3 3 3zm0 0v18"/>', cart: '<path d="M5 8h14l-1 12H6zM9 8V7a3 3 0 0 1 6 0v1"/>',
   orders: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'
@@ -379,9 +398,12 @@ const store = {
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = v => String(Math.round(v * 100) / 100);
+const sar = v => `<bdi dir="ltr">${money(v)} SAR</bdi>`;
 const byId = Object.fromEntries(menuItems.map(i => [i.id, i]));
 
-let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ru';
+const LANGS = { ru: 'RU', en: 'EN', ar: 'ع' };
+let lang = new URLSearchParams(location.search).get('lang');
+if (!LANGS[lang]) lang = 'ru';
 let page = 'menu', query = '', menuScroll = 0;
 let sheet = null;                       // открытая карточка: { item, opt, qty }
 let user = null;                        // { name, points, orders, photo }
@@ -427,17 +449,18 @@ function control(i) {
   if (n && !i.opts) return `<div class="step"><button data-a="dec" data-v="${i.id}" aria-label="−1">${icon('minus')}</button><span>${n}</span><button data-a="inc" data-v="${i.id}" aria-label="+1">${icon('plus')}</button></div>`;
   return `<button class="plus ${n ? 'has' : ''}" data-a="${i.opts ? 'open' : 'inc'}" data-v="${i.id}" aria-label="${esc(t('add') + ': ' + i[lang].n)}">${n || icon('plus')}</button>`;
 }
-const price = p => `<span class="price">${p} <small>SAR</small></span>`;
+const price = p => `<span class="price" dir="ltr">${p} <small>SAR</small></span>`;
 const card = i => `<article class="card" data-a="open" data-v="${i.id}">${picture(i)}<div class="body"><h3>${i[lang].n}</h3>${i[lang].d ? `<div class="d">${i[lang].d}</div>` : ''}<div class="foot">${price(i.price)}<span data-c="${i.id}">${control(i)}</span></div></div></article>`;
 const row = i => `<div class="row"><h3>${i[lang].n}</h3>${price(i.price)}<span data-c="${i.id}">${control(i)}</span></div>`;
 function block(list) {
   const pics = list.filter(i => i.img), rest = list.filter(i => !i.img);
   return (pics.length ? `<div class="grid">${pics.map(card).join('')}</div>` : '') + (rest.length ? `<div class="rows"${pics.length ? ' style="margin-top:12px"' : ''}>${rest.map(row).join('')}</div>` : '');
 }
+const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 function menuBody() {
-  const q = query.trim().toLowerCase().replace(/ё/g, 'е');
+  const q = norm(query.trim());
   if (q) {
-    const found = menuItems.filter(i => (i.ru.n + ' ' + i.en.n + ' ' + i.ru.d + ' ' + i.en.d).toLowerCase().replace(/ё/g, 'е').includes(q));
+    const found = menuItems.filter(i => norm([i.ru, i.en, i.ar].map(x => x.n + ' ' + x.d).join(' ')).includes(q));
     return found.length ? `<section class="sec">${block(found)}</section>` : `<p class="none">${t('notFound')}</p>`;
   }
   const hits = menuItems.filter(i => i.tags.includes('hit') && i.img);
@@ -446,12 +469,12 @@ function menuBody() {
 }
 function menuPage() {
   const open = isOpen(), name = user?.name ? user.name.split(' ')[0] : '';
-  return `<div class="hero"><div class="wrap"><h1>${t('hello')}${name ? ',<br>' + esc(name) : ''}</h1><p>${t('tag')}</p>
+  return `<div class="hero"><div class="wrap"><h1>${t('hello')}${name ? (lang === 'ar' ? '،' : ',') + '<br>' + esc(name) : ''}</h1><p>${t('tag')}</p>
     <span class="open ${open ? '' : 'closed'}"><i></i>${open ? t('openTill') : t('closed')}</span><img src="assets/dishes/plov.webp" alt=""></div></div><div class="band"></div>
-    <div class="wrap"><div class="search">${icon('search')}<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(query)}"><button data-a="clear" id="qx" aria-label="${t('close')}" ${query ? '' : 'hidden'}>${icon('x')}</button></div></div>
+    <div class="wrap"><div class="rush">${icon('clock')}<span>${t('rush')}</span></div><div class="search">${icon('search')}<input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(query)}"><button data-a="clear" id="qx" aria-label="${t('close')}" ${query ? '' : 'hidden'}>${icon('x')}</button></div></div>
     <div class="cats" id="cats" ${query ? 'hidden' : ''}><div class="wrap">${['hits', ...Object.keys(categories)].map(c => `<button data-a="cat" data-v="${c}">${c === 'hits' ? t('hits') : categories[c][lang]}</button>`).join('')}</div></div>
     <div class="wrap" id="list">${menuBody()}</div>
-    <footer class="footer"><div class="band"></div><div class="in"><img src="assets/logo-light.png" alt="YURT"><p>As Safiyyah Museum and Park, 4th floor</p><p><a href="https://t.me/+966552853176">${PHONE}</a></p><p>${t('hours')}</p><a class="cta" href="${REVIEW_URL}" target="_blank" rel="noopener" data-a="review">${t('review')}</a></div></footer>`;
+    <footer class="footer"><div class="band"></div><div class="in"><img src="assets/logo-light.png" alt="YURT"><p>As Safiyyah Museum and Park, 4th floor</p><p><a href="https://t.me/+966552853176"><bdi dir="ltr">${PHONE}</bdi></a></p><p>${t('hours')}</p><a class="cta" href="${REVIEW_URL}" target="_blank" rel="noopener" data-a="review">${t('review')}</a></div></footer>`;
 }
 let spyLock = 0;
 function spy() {
@@ -467,7 +490,8 @@ function markCat(c) {
   const box = document.querySelector('#cats .wrap'), on = box?.querySelector('.on'), b = box?.querySelector(`[data-v="${c}"]`);
   if (!b || on === b) return;
   on?.classList.remove('on'); b.classList.add('on');
-  box.scrollTo({ left: b.offsetLeft - box.offsetLeft - box.clientWidth / 2 + b.clientWidth / 2, behavior: 'smooth' });
+  const br = b.getBoundingClientRect(), xr = box.getBoundingClientRect();
+  box.scrollBy({ left: br.left + br.width / 2 - xr.left - xr.width / 2, behavior: 'smooth' });
 }
 
 // ─── КОРЗИНА ─────────────────────────────────────────────────
@@ -481,14 +505,14 @@ function field(k, attrs, err) {
 }
 function sumHtml() {
   const s = totals();
-  return `<div><span>${t('items')}</span><span>${money(s.all)} SAR</span></div>${s.delivery ? `<div><span>${t('delivery')}</span><span>${s.delivery} SAR</span></div>` : ''}${s.bonus ? `<div><span>${t('discount')}</span><span>−${money(s.bonus)} SAR</span></div>` : ''}<div class="t"><span>${t('total')}</span><b>${money(s.total)} SAR</b></div>`;
+  return `<div><span>${t('items')}</span><span>${sar(s.all)}</span></div>${s.delivery ? `<div><span>${t('delivery')}</span><span>${sar(s.delivery)}</span></div>` : ''}${s.bonus ? `<div><span>${t('discount')}</span><span>${sar(-(s.bonus))}</span></div>` : ''}<div class="t"><span>${t('total')}</span><b>${sar(s.total)}</b></div>`;
 }
 function cartPage() {
   const keys = Object.keys(cart);
   if (!keys.length) return `<div class="wrap page"><h1>${t('cart')}</h1><div class="empty"><img src="assets/ornament.webp" alt=""><p>${t('emptyCart')}</p><button class="btn auto" data-a="page" data-v="menu">${t('toMenu')}</button></div></div>`;
   const s = totals();
   const items = keys.map(k => { const { item, name } = line(k);
-    return `<div class="ci"><div class="th ${item.img ? '' : 'o'}"><img src="assets/${item.img ? 'dishes/' + item.img : 'ornament.webp'}" alt=""></div><div class="n">${name(lang)}<small>${money(item.price * cart[k])} SAR</small></div><div class="step"><button data-a="dec" data-v="${k}" aria-label="−1">${icon('minus')}</button><span>${cart[k]}</span><button data-a="inc" data-v="${k}" aria-label="+1">${icon('plus')}</button></div></div>`; }).join('');
+    return `<div class="ci"><div class="th ${item.img ? '' : 'o'}"><img src="assets/${item.img ? 'dishes/' + item.img : 'ornament.webp'}" alt=""></div><div class="n">${name(lang)}<small>${sar(item.price * cart[k])}</small></div><div class="step"><button data-a="dec" data-v="${k}" aria-label="−1">${icon('minus')}</button><span>${cart[k]}</span><button data-a="inc" data-v="${k}" aria-label="+1">${icon('plus')}</button></div></div>`; }).join('');
   const more = s.sadaqaOnly ? [] : suggestions();
   return `<div class="wrap page"><h1>${t('cart')}</h1>
     ${isOpen() ? '' : `<div class="box">${t('closedNote')}</div>`}
@@ -502,7 +526,7 @@ function cartPage() {
       ${field('comment', 'maxlength="300"')}
     </div>
     <div class="box"><p style="font-weight:600;margin-bottom:10px">${t('pay')}</p><div class="seg" style="margin:0"><button data-a="pay" data-v="cash" class="${form.pay === 'cash' ? 'on' : ''}">${t('cash')}</button><button data-a="pay" data-v="card" class="${form.pay === 'card' ? 'on' : ''}">${t('card')}</button></div></div>
-    ${user?.points > 0 && !s.sadaqaOnly ? `<label class="box bonus"><div>${t('useBonus')}<small>${t('avail')}: ${money(user.points)} SAR</small></div><input type="checkbox" id="bonus" ${useBonus ? 'checked' : ''}></label>` : ''}
+    ${user?.points > 0 && !s.sadaqaOnly ? `<label class="box bonus"><div>${t('useBonus')}<small>${t('avail')}: ${sar(user.points)}</small></div><input type="checkbox" id="bonus" ${useBonus ? 'checked' : ''}></label>` : ''}
     <div class="box sum" id="sum">${sumHtml()}</div>
     <button class="btn" id="submit" data-a="submit" ${sending ? 'disabled' : ''}>${sending ? t('sending') : t('submit')}</button></div>`;
 }
@@ -523,7 +547,7 @@ function ordersPage() {
     const names = Object.entries(o.items).map(([k, q]) => `${esc(keyOf[k] ? line(keyOf[k]).name(lang) : k)} × ${Number(q)}`).join('<br>');
     const type = o.type === 'sadaqa' ? t('sadaqaType') : t(o.type === 'pickup' ? 'pickup' : 'delivery');
     const st = o.type === 'sadaqa' && o.status === 'accepted' ? t('sadaqaOk') : t('s')[o.status] || '';
-    return `<div class="box"><div class="oh"><span>${t('order')} №${o.id}</span><span>${money(o.total)} SAR</span></div><div class="oh"><small>${esc(o.time.slice(8, 10) + '.' + o.time.slice(5, 7) + ', ' + o.time.slice(11, 16))} · ${type}</small></div>${st ? `<span class="st ${esc(o.status)}">${st}</span>` : '<div style="height:10px"></div>'}<div class="ol">${names}</div><button class="btn line" data-a="repeat" data-v="${n}">${t('repeat')}</button></div>`;
+    return `<div class="box"><div class="oh"><span>${t('order')} ${lang === 'ar' ? 'رقم ' : '№'}${o.id}</span><span>${sar(o.total)}</span></div><div class="oh"><small><bdi dir="ltr">${esc(o.time.slice(8, 10) + '.' + o.time.slice(5, 7) + ', ' + o.time.slice(11, 16))}</bdi> · ${type}</small></div>${st ? `<span class="st ${esc(o.status)}">${st}</span>` : '<div style="height:10px"></div>'}<div class="ol">${names}</div><button class="btn line" data-a="repeat" data-v="${n}">${t('repeat')}</button></div>`;
   }).join('');
   return `<div class="wrap page"><h1>${t('orders')}</h1>${body}</div>`;
 }
@@ -533,7 +557,7 @@ function avatar() {
 }
 function profilePage() {
   return `<div class="wrap page"><div class="box me"><img src="${esc(user?.photo || avatar())}" alt="" onerror="this.onerror=null;this.src=avatar()"><h2>${esc(user?.name || t('guest'))}</h2></div>
-    ${authHeader() ? `<div class="box bal"><div class="band"></div>${t('balance')}<b>${money(user?.points || 0)} <small>SAR</small></b><p>${t('balanceNote')}</p></div>
+    ${authHeader() ? `<div class="box bal"><div class="band"></div>${t('balance')}<b dir="ltr">${money(user?.points || 0)} <small>SAR</small></b><p>${t('balanceNote')}</p></div>
     <div class="box"><div class="kv"><span>${t('count')}</span><b>${user?.orders || 0}</b></div><div class="kv"><span>${t('cashback')}</span><b>5%</b></div></div><button class="btn line" data-a="page" data-v="orders">${t('orders')}</button>` : `<div class="empty"><p>${t('openBot')}</p></div>`}</div>`;
 }
 
@@ -548,7 +572,7 @@ function drawSheet(first) {
     <button class="x" data-a="shut" aria-label="${t('close')}">${icon('x')}</button>${picture(i, true)}
     <div class="in"><h2>${i[lang].n}</h2>${meta ? `<p class="meta">${meta}</p>` : ''}${i[lang].d ? `<p class="txt">${i[lang].d}</p>` : ''}
     ${i.opts ? `<div class="opts">${i.opts.map((o, n) => `<button data-a="opt" data-v="${n}" class="${n === opt ? 'on' : ''}" aria-pressed="${n === opt}">${o[lang][0].toUpperCase() + o[lang].slice(1)}</button>`).join('')}</div>` : ''}
-    <div class="act"><div class="step"><button data-a="q-" aria-label="−1">${icon('minus')}</button><span>${qty}</span><button data-a="q+" aria-label="+1">${icon('plus')}</button></div><button class="btn" data-a="put"><span>${t('add')}</span><span>${money(i.price * qty)} SAR</span></button></div></div></div></div>`;
+    <div class="act"><div class="step"><button data-a="q-" aria-label="−1">${icon('minus')}</button><span>${qty}</span><button data-a="q+" aria-label="+1">${icon('plus')}</button></div><button class="btn" data-a="put"><span>${t('add')}</span><span>${sar(i.price * qty)}</span></button></div></div></div></div>`;
   document.querySelector('.sheet').scrollTop = y;
   backButton();
 }
@@ -558,7 +582,8 @@ function draw(keep) {
   const y = scrollY;
   document.documentElement.lang = lang;
   $('app').innerHTML = { menu: menuPage, cart: cartPage, orders: ordersPage, profile: profilePage }[page]();
-  $('lang').textContent = lang === 'ru' ? 'EN' : 'RU';
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('lang').innerHTML = Object.keys(LANGS).map(l => `<button data-a="lang" data-v="${l}" lang="${l}" aria-pressed="${l === lang}" class="${l === lang ? 'on' : ''}">${LANGS[l]}</button>`).join('');
   $('pill').hidden = !user; if (user) $('pill').innerHTML = `<b>★</b> ${money(user.points)}`;
   drawBar();
   if (keep) scrollTo(0, y);
@@ -568,7 +593,7 @@ function draw(keep) {
 function drawBar() {
   const n = totalCount();
   $('bar').hidden = !n || page !== 'menu';
-  $('bar').innerHTML = `<span><i>${n}</i>${t('cart')}</span><span>${money(totals().all)} SAR</span>`;
+  $('bar').innerHTML = `<span><i>${n}</i>${t('cart')}</span><span>${sar(totals().all)}</span>`;
   $('nav').innerHTML = ['menu', 'cart', 'orders', 'profile'].map(p => `<button data-a="page" data-v="${p}" class="${p === page ? 'on' : ''}">${icon(p)}${t(p)}${p === 'cart' && n ? `<em>${n}</em>` : ''}</button>`).join('');
   try { n ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch {}
 }
@@ -677,7 +702,7 @@ function locate() {
 // ─── СОБЫТИЯ ─────────────────────────────────────────────────
 const actions = {
   page: v => go(v),
-  lang: () => { lang = lang === 'ru' ? 'en' : 'ru'; draw(true); },
+  lang: v => { lang = v; draw(true); },
   cat: v => { spyLock = Date.now() + 700; markCat(v); $('s-' + v).scrollIntoView({ behavior: 'smooth' }); },
   clear: () => { query = ''; draw(); },
   open: v => { sheet = { item: byId[v], opt: 0, qty: 1 }; drawSheet(true); },
