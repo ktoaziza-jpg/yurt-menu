@@ -14,7 +14,8 @@ from aiogram.types import WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
 TOKEN           = os.environ["BOT_TOKEN"]   # токен хранится только на сервере: /etc/yurt-bot.env
 ORDERS_GROUP_ID = -1004407668447
 BASE_WEBAPP_URL = "https://ktoaziza-jpg.github.io/yurt-menu/"
-MANAGER_SUPPORT_URL   = "https://t.me/+966500000000"
+MANAGER_SUPPORT_URL   = "https://t.me/+966552853176"
+GOOGLE_REVIEW_URL     = "https://g.page/r/CWmNiDeBoWUwEBM/review"
 RESTAURANT_MAPS_URL   = "https://maps.google.com/?q=24.461623,39.611146"
 RESTAURANT_ADDRESS    = "📍 As Safiyyah Museum and Park, 4th floor"
 API_PORT        = 8080          # порт API-сервера
@@ -111,7 +112,8 @@ def upsert_user(telegram_id: int, username: str, full_name: str):
 def add_points_and_order(telegram_id: int, total_price: float, fulfillment_type: str, items_json: str,
                           username: str, full_name: str):
     """Сохраняем заказ + начисляем кэшбэк."""
-    earned = round(total_price * CASHBACK_PCT, 2)
+    # за садаку кэшбэк не начисляем
+    earned = 0 if fulfillment_type == 'sadaqa' else round(total_price * CASHBACK_PCT, 2)
     now    = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     conn   = get_conn()
     c      = conn.cursor()
@@ -204,7 +206,7 @@ async def start_cmd(message: types.Message):
 @dp.callback_query(F.data.startswith("lang_"))
 async def process_language(callback: types.CallbackQuery):
     lang_code = callback.data.split("_")[1]
-    url = f"{BASE_WEBAPP_URL}?lang={lang_code}&v=80"
+    url = f"{BASE_WEBAPP_URL}?lang={lang_code}&v=82"
 
     btn_text = "🍽 Open Menu" if lang_code == 'en' else "🍽 Открыть меню"
     keyboard = ReplyKeyboardMarkup(
@@ -288,7 +290,10 @@ async def handle_webapp_data(message: types.Message):
         if heavy and total_qty <= 5: prep_time = "35-40"
         load_warn = "⚠️ <b>ВЫСОКАЯ НАГРУЗКА КУХНИ!</b>\n" if (total_qty > 5 or heavy) else ""
 
-        if fulfillment == 'pickup':
+        if fulfillment == 'sadaqa':
+            pay_label  = "💵 Наличными" if payment == "cash" else "💳 Картой"
+            fulf_label = "🤲 САДАКА"
+        elif fulfillment == 'pickup':
             pay_label  = "💵 Наличными на кассе" if payment == "cash" else "💳 Картой (Терминал)"
             fulf_label = "🛍️ САМОВЫВОЗ"
         else:
@@ -299,6 +304,7 @@ async def handle_webapp_data(message: types.Message):
         bonus_block    = f"🎁 <b>Списано бонусов:</b> {bonus_spent} SAR\n" if bonus_spent else ""
         delivery_block = f"🛵 <b>Доставка:</b> {delivery_val:.0f} SAR\n" if delivery_val > 0 else ""
 
+        kitchen_block = "" if fulfillment == 'sadaqa' else f"👨‍🍳 <b>Время готовки:</b> <b>{prep_time} мин</b>\n{load_warn}\n"
         report = (
             f"🔔 <b>НОВЫЙ ЗАКАЗ — {fulf_label} ({user_lang.upper()})</b>\n\n"
             f"👤 <b>Клиент:</b> {customer_name}\n"
@@ -309,8 +315,7 @@ async def handle_webapp_data(message: types.Message):
             f"💳 <b>Оплата:</b> {pay_label}\n\n"
             f"{comment_block}"
             f"📋 <b>Состав заказа:</b>\n{items_text}\n"
-            f"👨‍🍳 <b>Время готовки:</b> <b>{prep_time} мин</b>\n"
-            f"{load_warn}\n"
+            f"{kitchen_block}"
             f"───────────────\n"
             f"💰 Блюда: {subtotal_val:.0f} SAR\n"
             f"{delivery_block}"
@@ -331,6 +336,19 @@ async def handle_webapp_data(message: types.Message):
             parse_mode="HTML",
             reply_markup=InlineKeyboardMarkup(inline_keyboard=btns)
         )
+
+        # ── Садака: своё подтверждение ──────────────────────────────────────
+        if fulfillment == 'sadaqa':
+            en = user_lang == 'en'
+            await message.answer(
+                f"🤲 <b>Thank you, {customer_name}!</b>\n\nYour sadaqa request ({total_val:.0f} SAR) has been received. Our team will contact you with the details."
+                if en else
+                f"🤲 <b>Спасибо, {customer_name}!</b>\n\nВаша заявка на садаку ({total_val:.0f} SAR) принята. Наш сотрудник свяжется с вами и уточнит детали.",
+                parse_mode="HTML",
+                reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+                    text="💬 Contact Support" if en else "💬 Связаться с поддержкой", url=MANAGER_SUPPORT_URL)]])
+            )
+            return
 
         # ── Подтверждение клиенту ───────────────────────────────────────────
         if user_lang == 'en':
@@ -379,7 +397,20 @@ async def handle_status(callback: types.CallbackQuery):
                 if btn.url and "maps" in btn.url:
                     maps_btn = btn; break
 
-    if action == "accept":
+    review_btn = [InlineKeyboardButton(
+        text="⭐ Review us on Google" if user_lang == 'en' else "⭐ Оставить отзыв в Google",
+        url=GOOGLE_REVIEW_URL)]
+    client_kb = None
+
+    if action == "accept" and fulfillment == 'sadaqa':
+        await callback.message.edit_text(f"{cur_text}\n\n🤲 <b>Принял заявку: {manager}</b>", parse_mode="HTML", reply_markup=None)
+        client_msg = (
+            "🤲 <b>Your sadaqa request has been accepted.</b> We will contact you shortly."
+            if user_lang == 'en' else
+            "🤲 <b>Ваша заявка на садаку принята в работу.</b> Мы скоро свяжемся с вами."
+        )
+
+    elif action == "accept":
         new_text = f"{cur_text}\n\n👨‍🍳 <b>Принял в работу: {manager}</b>"
         if fulfillment == 'pickup':
             nxt_txt  = "🛍️ Готов к выдаче"
@@ -408,6 +439,7 @@ async def handle_status(callback: types.CallbackQuery):
             if user_lang == 'en' else
             "🛵 <b>Ваш заказ уже в пути!</b>\nКурьер направляется по вашему адресу!"
         )
+        client_kb = InlineKeyboardMarkup(inline_keyboard=[review_btn])
 
     elif action == "ready":
         new_text = f"{cur_text}\n\n✅ <b>Готов к выдаче в ресторане!</b>"
@@ -422,7 +454,7 @@ async def handle_status(callback: types.CallbackQuery):
             await bot.send_message(int(client_id), client_msg, parse_mode="HTML",
                 reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
                     InlineKeyboardButton(text=map_btn_txt, url=RESTAURANT_MAPS_URL)
-                ]]))
+                ], review_btn]))
         except Exception as e:
             logging.error(f"Не удалось уведомить клиента: {e}")
         await callback.answer()
@@ -432,7 +464,7 @@ async def handle_status(callback: types.CallbackQuery):
         return
 
     try:
-        await bot.send_message(int(client_id), client_msg, parse_mode="HTML")
+        await bot.send_message(int(client_id), client_msg, parse_mode="HTML", reply_markup=client_kb)
     except Exception as e:
         logging.error(f"Не удалось уведомить клиента: {e}")
     await callback.answer()

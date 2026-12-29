@@ -141,6 +141,7 @@
         .item-img-wrap { position: relative; height: 124px; overflow: hidden; background: var(--linen); display: flex; align-items: center; justify-content: center; }
         .item-img-wrap.cut { padding: 8px; }
         .item-img-wrap.cut .item-img { object-fit: contain; }
+        .item-img-wrap.white .item-img { mix-blend-mode: multiply; } /* фото на белом фоне */
         .item-img-wrap.empty { background: var(--pomegranate); }
         .item-img-wrap.empty img { width: 58px; height: auto; }
         .item-img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -231,6 +232,7 @@
         .footer { padding: 40px 16px; background: var(--pomegranate); text-align: center; color: var(--card); margin-top: 40px; }
         .footer-logo { height: 84px; margin: 0 auto 18px; object-fit: contain; display: block; }
         .footer a { color: var(--gold); }
+        .footer .review-btn { display: inline-block; margin-top: 18px; padding: 12px 20px; border-radius: 14px; background: var(--gold); color: var(--pomegranate-dark); font-size: 13px; font-weight: 700; text-decoration: none; }
         .footer p { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.9); margin: 6px 0; }
         .no-items { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; font-weight: 600; grid-column: span 2; }
     </style>
@@ -272,6 +274,7 @@
             <p>📍 As Safiyyah Museum and Park, 4th floor</p>
            <p>📞 <a href="https://t.me/+966552853176">+966 55 2853176</a></p>
             <p id="lbl-work">🕒 11:00 AM — 11:00 PM</p>
+            <a class="review-btn" href="https://g.page/r/CWmNiDeBoWUwEBM/review" target="_blank" rel="noopener" onclick="return openReview(event)">⭐ <span id="lbl-review">Оставить отзыв в Google</span></a>
         </div>
     </div>
 
@@ -541,7 +544,8 @@
         tea:        { ru: "Чай",              en: "Tea" },
         coffee:     { ru: "Кофе",             en: "Coffee" },
         drinks:     { ru: "Напитки",          en: "Drinks" },
-        sauces:     { ru: "Соусы",            en: "Sauces" }
+        sauces:     { ru: "Соусы",            en: "Sauces" },
+        sadaqa:     { ru: "Садака",           en: "Sadaqa" }
     };
 
     // price: цена в SAR; img: файл из assets/dishes (null: без фото);
@@ -598,12 +602,12 @@
         {"id": "rice-veggies", "cat": "sides", "price": 8, "img": "rice-veggies.webp", "tags": [], "ru": {"n": "Рис с овощами", "d": ""}, "en": {"n": "Rice with Veggies", "d": ""}, "g": 250, "kcal": 190},
         {"id": "fries", "cat": "sides", "price": 12, "img": "fries.webp", "tags": ["hit"], "ru": {"n": "Картошка фри", "d": ""}, "en": {"n": "French Fries", "d": ""}, "g": 200, "kcal": 340},
         {"id": "kulcha", "cat": "sides", "price": 5, "img": "kulcha.webp", "tags": ["hit"], "ru": {"n": "Хлеб Кульча", "d": ""}, "en": {"n": "Kulcha Bread", "d": ""}, "g": 150, "kcal": 365},
-        {"id": "kunafa-pistachio", "cat": "desserts", "price": 25, "img": null, "tags": ["hit"], "ru": {"n": "Кунафа с фисташкой", "d": "Сан-Себастьян в фисташковом креме с хрустящей кунафой"}, "en": {"n": "Kunafa Pistachio", "d": "San Sebastián in pistachio cream with crispy golden kunafa"}},
+        {"id": "kunafa-pistachio", "cat": "desserts", "price": 25, "img": "kunafa-pistachio.webp", "white": true, "tags": ["hit"], "ru": {"n": "Кунафа с фисташкой", "d": "Сан-Себастьян в фисташковом креме с хрустящей кунафой"}, "en": {"n": "Kunafa Pistachio", "d": "San Sebastián in pistachio cream with crispy golden kunafa"}},
         {"id": "san-sebastian-classic", "cat": "desserts", "price": 25, "img": "san-sebastian-classic.webp", "tags": ["hit"], "ru": {"n": "Классический Сан-Себастьян", "d": "Карамельная корочка, нежная серединка и тёплый шоколадный соус"}, "en": {"n": "Classic San Sebastián", "d": "Caramelised crust, creamy heart, warm chocolate sauce"}},
-        {"id": "golden-mango", "cat": "desserts", "price": 25, "img": null, "tags": [], "ru": {"n": "Золотое манго", "d": "Сан-Себастьян с сочным манго и шоколадной глазурью"}, "en": {"n": "Golden Mango", "d": "San Sebastián with juicy mango and a chocolate drizzle"}},
-        {"id": "pistachio-cloud", "cat": "desserts", "price": 25, "img": null, "tags": [], "ru": {"n": "Фисташковое облако", "d": "Нежный крем-чиз под фисташковой крошкой, фисташковый крем отдельно"}, "en": {"n": "Pistachio Cloud", "d": "Silky cream cheese under pistachio crumble, pistachio cream on the side"}},
-        {"id": "royal-strawberry", "cat": "desserts", "price": 25, "img": null, "tags": [], "ru": {"n": "Королевская клубника", "d": "Свежая клубника и шоколад на сливочном Сан-Себастьяне"}, "en": {"n": "Royal Strawberry", "d": "Fresh strawberries and rich chocolate over San Sebastián"}},
-        {"id": "new-york-cheesecake", "cat": "desserts", "price": 25, "img": null, "tags": [], "ru": {"n": "Нью-Йорк чизкейк", "d": "Сливочная классика на песочной основе со свежими ягодами"}, "en": {"n": "New York Cheesecake", "d": "Velvety classic on a buttery biscuit base with fresh berries"}},
+        {"id": "golden-mango", "cat": "desserts", "price": 25, "img": "golden-mango.webp", "white": true, "tags": [], "ru": {"n": "Золотое манго", "d": "Сан-Себастьян с сочным манго и шоколадной глазурью"}, "en": {"n": "Golden Mango", "d": "San Sebastián with juicy mango and a chocolate drizzle"}},
+        {"id": "pistachio-cloud", "cat": "desserts", "price": 25, "img": "pistachio-cloud.webp", "white": true, "tags": [], "ru": {"n": "Фисташковое облако", "d": "Нежный крем-чиз под фисташковой крошкой, фисташковый крем отдельно"}, "en": {"n": "Pistachio Cloud", "d": "Silky cream cheese under pistachio crumble, pistachio cream on the side"}},
+        {"id": "royal-strawberry", "cat": "desserts", "price": 25, "img": "royal-strawberry.webp", "white": true, "tags": [], "ru": {"n": "Королевская клубника", "d": "Свежая клубника и шоколад на сливочном Сан-Себастьяне"}, "en": {"n": "Royal Strawberry", "d": "Fresh strawberries and rich chocolate over San Sebastián"}},
+        {"id": "new-york-cheesecake", "cat": "desserts", "price": 25, "img": "new-york-cheesecake.webp", "white": true, "tags": [], "ru": {"n": "Нью-Йорк чизкейк", "d": "Сливочная классика на песочной основе со свежими ягодами"}, "en": {"n": "New York Cheesecake", "d": "Velvety classic on a buttery biscuit base with fresh berries"}},
         {"id": "san-sebastian", "cat": "desserts", "price": 25, "img": "san-sebastian.webp", "tags": [], "ru": {"n": "Сан-Себастьян с нутеллой", "d": ""}, "en": {"n": "San Sebastián with Nutella", "d": ""}, "g": 190, "kcal": 520},
         {"id": "pistachio-cheesecake", "cat": "desserts", "price": 25, "img": "pistachio-cheesecake.webp", "tags": [], "ru": {"n": "Фисташковый чизкейк", "d": ""}, "en": {"n": "Pistachio Cheesecake", "d": ""}, "g": 190, "kcal": 520},
         {"id": "waffles", "cat": "desserts", "price": 25, "img": "waffles.webp", "tags": [], "ru": {"n": "Бельгийские вафли", "d": ""}, "en": {"n": "Belgian Waffles", "d": ""}, "g": 400, "kcal": 600},
@@ -648,7 +652,9 @@
         {"id": "sauce-yogurt", "cat": "sauces", "price": 3, "img": null, "tags": [], "ru": {"n": "Йогурт", "d": ""}, "en": {"n": "Yogurt", "d": ""}},
         {"id": "sauce-chocolate", "cat": "sauces", "price": 10, "img": null, "tags": [], "ru": {"n": "Бельгийский шоколад", "d": ""}, "en": {"n": "Belgian Chocolate", "d": ""}},
         {"id": "sauce-garlic", "cat": "sauces", "price": 2, "img": null, "tags": [], "ru": {"n": "Чесночный соус", "d": ""}, "en": {"n": "Garlic Sauce", "d": ""}},
-        {"id": "sauce-tomato", "cat": "sauces", "price": 3, "img": null, "tags": [], "ru": {"n": "Томатный соус", "d": ""}, "en": {"n": "Tomato Sauce", "d": ""}}
+        {"id": "sauce-tomato", "cat": "sauces", "price": 3, "img": null, "tags": [], "ru": {"n": "Томатный соус", "d": ""}, "en": {"n": "Tomato Sauce", "d": ""}},
+        {"id": "sadaqa-40", "cat": "sadaqa", "price": 1000, "img": null, "tags": [], "ru": {"n": "Садака: кормление 40 человек", "d": ""}, "en": {"n": "Sadaqa: meals for 40 people", "d": ""}},
+        {"id": "sadaqa-20", "cat": "sadaqa", "price": 500, "img": null, "tags": [], "ru": {"n": "Садака: кормление 20 человек", "d": ""}, "en": {"n": "Sadaqa: meals for 20 people", "d": ""}}
     ];
 
     // Корзина хранит id блюда, а для блюд с выбором "id|номер варианта"
@@ -657,6 +663,17 @@
         const item = menuItems.find(i => i.id === id);
         const name = lang => item[lang].n + (opt !== undefined ? ` (${item.opts[opt][lang]})` : '');
         return { item, price: item.price, name };
+    }
+    // В корзине только садака: доставка, адрес и время не нужны
+    function isSadaqaOnly() {
+        const keys = Object.keys(cart);
+        return keys.length > 0 && keys.every(k => cartItem(k).item.cat === 'sadaqa');
+    }
+    function updateSadaqaFields() {
+        const only = isSadaqaOnly();
+        document.querySelector('.order-type-tabs').style.display = only ? 'none' : 'flex';
+        document.getElementById('wrap-location').style.display = !only && orderType === 'delivery' ? 'block' : 'none';
+        document.getElementById('wrap-time').style.display     = !only && orderType === 'pickup' ? 'block' : 'none';
     }
     function countOf(id) {
         return Object.keys(cart).filter(k => k.split('|')[0] === id).reduce((n, k) => n + cart[k], 0);
@@ -854,6 +871,7 @@
         } else {
             const noPhotos = items.every(i => !i.img);
             menuHtml += `<div class="cat-title">${categories[activeCat][currentLang]}</div>`;
+            if (activeCat === 'sadaqa') menuHtml += `<div class="item-desc" style="grid-column: span 2; font-size: 13px; margin: 0;">${currentLang === 'ru' ? 'Кормление людей. Доставка не добавляется, детали уточнит наш сотрудник.' : 'Feeding people. No delivery fee, our team will contact you with the details.'}</div>`;
             items.forEach(item => {
                 const d = item[currentLang];
                 const n = countOf(item.id);
@@ -866,7 +884,7 @@
                 const meta = [item.g && `${item.g} ${currentLang === 'ru' ? 'г' : 'g'}`, item.kcal && `${item.kcal} ${currentLang === 'ru' ? 'ккал' : 'kcal'}`].filter(Boolean).join(' · ');
                 const studio = item.cat === 'lemonades' || item.id === 'san-sebastian-classic';
                 const pic = item.img
-                    ? `<div class="item-img-wrap ${studio ? '' : 'cut'}"><img src="assets/dishes/${item.img}" class="item-img" alt="" loading="lazy"></div>`
+                    ? `<div class="item-img-wrap ${studio ? '' : 'cut'} ${item.white ? 'white' : ''}"><img src="assets/dishes/${item.img}" class="item-img" alt="" loading="lazy"></div>`
                     : `<div class="item-img-wrap empty"><img src="assets/ornament.webp" alt=""></div>`;
                 menuHtml += `
                     <div class="menu-item">
@@ -901,6 +919,7 @@
         document.getElementById('lbl-time').innerText         = ru ? 'ВРЕМЯ САМОВЫВОЗА' : 'PICKUP TIME';
         document.getElementById('lbl-comment').innerText      = ru ? 'КОММЕНТАРИЙ' : 'COMMENT';
         document.getElementById('lbl-confirm').innerText      = ru ? 'ПОДТВЕРДИТЬ ЗАКАЗ' : 'CONFIRM ORDER';
+        document.getElementById('lbl-review').innerText = ru ? 'Оставить отзыв в Google' : 'Review us on Google';
         document.getElementById('lbl-work').innerText         = ru ? '🕒 11:00 — 23:00' : '🕒 11:00 AM — 11:00 PM';
         
         document.getElementById('lbl-profile-title').innerText  = ru ? 'ЛИЧНЫЙ КАБИНЕТ' : 'PERSONAL PROFILE';
@@ -937,6 +956,14 @@
         document.getElementById('cust-comment').placeholder = ru ? 'Комментарий к блюдам...' : 'Cooking notes...';
 
         updateCartUI();
+    }
+
+    function openReview(e) {
+        const tg = window.Telegram?.WebApp;
+        if (!tg?.openLink || !tg.platform || tg.platform === 'unknown') return true;
+        e.preventDefault();
+        tg.openLink('https://g.page/r/CWmNiDeBoWUwEBM/review');
+        return false;
     }
 
     let optItem = null;
@@ -998,14 +1025,14 @@
         }
 
         const DELIVERY_FEE = 15;
-        const deliveryFee = (orderType === 'delivery' && subtotalPrice > 0) ? DELIVERY_FEE : 0;
+        const deliveryFee = (orderType === 'delivery' && subtotalPrice > 0 && !isSadaqaOnly()) ? DELIVERY_FEE : 0;
 
         // Показываем/скрываем строку доставки
         const deliveryRow = document.getElementById('row-delivery-fee');
         const deliveryFeeEl = document.getElementById('cart-delivery-fee');
         const deliveryLbl = document.getElementById('lbl-delivery-fee');
         if (deliveryRow) {
-            if (orderType === 'delivery' && subtotalPrice > 0) {
+            if (deliveryFee > 0) {
                 deliveryRow.style.display = 'flex';
                 if (deliveryFeeEl) deliveryFeeEl.innerText = DELIVERY_FEE + ' SAR';
             } else {
@@ -1023,6 +1050,7 @@
             badge.style.display = 'none';
         }
 
+        updateSadaqaFields();
         document.getElementById('cart-subtotal').innerText = subtotalPrice;
         document.getElementById('cart-total').innerText = finalTotal;
     }
@@ -1130,11 +1158,14 @@
         let location = '';
         let time = '';
 
+        const sadaqaOnly = isSadaqaOnly();
         let hasError = false;
         if (!name) { nameInput.classList.add('input-error'); hasError = true; }
         if (!phone) { phoneInput.classList.add('input-error'); hasError = true; }
         
-        if (orderType === 'delivery') {
+        if (sadaqaOnly) {
+            // нужны только имя и телефон
+        } else if (orderType === 'delivery') {
             location = locationInput.value.trim();
             if (!location) { locationInput.classList.add('input-error'); hasError = true; }
         } else {
@@ -1166,7 +1197,7 @@
         }
 
         const DELIVERY_FEE = 15;
-        const deliveryFee = orderType === 'delivery' ? DELIVERY_FEE : 0;
+        const deliveryFee = (orderType === 'delivery' && !sadaqaOnly) ? DELIVERY_FEE : 0;
         let total = subtotal + deliveryFee - bonusDiscount;
 
         // Ключ — готовое русское название: бот выводит его в группу как есть,
@@ -1178,11 +1209,11 @@
         }
 
         const dataToSend = {
-            order_type:    orderType,
+            order_type:    sadaqaOnly ? 'sadaqa' : orderType,
             customer_name: name,
             phone_number:  phone,
-            location:      orderType === 'delivery' ? location : null,
-            pickup_time:   orderType === 'pickup'   ? time     : null,
+            location:      !sadaqaOnly && orderType === 'delivery' ? location : null,
+            pickup_time:   !sadaqaOnly && orderType === 'pickup' ? time : null,
             comment:       comment || '',
             items:         orderDetails,
             cart:          cartByIds,
