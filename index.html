@@ -3,31 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Yurt Restaurant</title>
+    <title>YURT Restaurant</title>
+    <meta name="theme-color" content="#6A1B29">
     <!-- Подключаем Telegram WebApp API -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        :root {
-            --brand-teal: #49b4c0;
-            --brand-yellow: #f4cc12;
-            --brand-white: #ffffff;
-            --brand-bg: #f3f5ed;
-            --brand-teal-light: #6fcacc;
-            --brand-pink: #eb6390;
-            --brand-blue: #1c6db5;
-            --ink: #1e3a47; 
-            --muted: #6b8c9c;
-            --border: #d4e3e8;
-            --error: #eb6390;
+:root {
+            /* Палитра из брендбука YURT */
+            --pomegranate: #6A1B29;
+            --pomegranate-dark: #521420;
+            --brass: #B8975A;
+            --gold: #E3C27E;
+            --linen: #F4EFEA;
+            --card: #FFFDFA;
+            --ink: #221816;
+            --muted: #6f625c;
+            --border: #ddd2c6;
+            --error: #a3261b;
+            --serif: 'Cormorant Garamond', Georgia, serif;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Montserrat', sans-serif;
-            background: var(--brand-bg);
+            background: var(--linen);
             color: var(--ink);
             padding-bottom: 80px;
             -webkit-font-smoothing: antialiased;
@@ -35,7 +37,7 @@
 
         /* ── ШАПКА: АККУРАТНЫЙ ФОН + ОГРОМНЫЙ ЛОГОТИП ЧЕРЕЗ SCALE ── */
         .header {
-            background: var(--brand-teal);
+            background: var(--pomegranate);
             height: 110px;
             display: flex;
             flex-direction: column;
@@ -69,20 +71,18 @@
         }
         
         .header-logo {
-            height: 50px;
-            transform: scale(3.5);
+            height: 74px;
             width: auto;
             object-fit: contain;
-            transition: all 0.3s ease;
+            transition: height 0.3s ease;
             pointer-events: none;
             z-index: 101;
-            margin-top: 15px;
         }
-        
+
         .lang-btn {
             background: transparent;
-            border: 2px solid var(--brand-yellow);
-            color: var(--brand-yellow);
+            border: 2px solid var(--gold);
+            color: var(--gold);
             font-family: 'Montserrat', sans-serif;
             font-size: 11px; font-weight: 700; 
             letter-spacing: 1px;
@@ -99,22 +99,22 @@
             background: rgba(255, 255, 255, 0.2);
             padding: 5px 10px;
             border-radius: 12px;
-            color: var(--brand-white);
+            color: var(--card);
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
             border: 1px solid rgba(255,255,255,0.3);
             visibility: hidden; 
         }
-        .header-points i { color: var(--brand-yellow); }
+        .header-points i { color: var(--gold); }
 
         .header.shrink { height: 70px; }
-        .header.shrink .header-logo { height: 35px; transform: scale(2.2); margin-top: 5px; }
+        .header.shrink .header-logo { height: 46px; }
         .header.shrink .header-top-row { top: 12px; }
 
         .header-bottom-line {
             height: 2px;
-            background: var(--brand-yellow);
+            background: var(--gold);
             width: 100%;
             position: sticky;
             top: 110px;
@@ -124,99 +124,113 @@
         .header.shrink + .header-bottom-line { top: 70px; }
 
         /* ── ТЕГИ И КАТЕГОРИИ ── */
-        .tags-container { display: flex; gap: 6px; padding: 16px 16px 4px; overflow-x: auto; background: var(--brand-white); }
+        .tags-container { display: flex; gap: 6px; padding: 16px 16px 4px; overflow-x: auto; background: var(--card); }
         .tags-container::-webkit-scrollbar { display: none; }
-        .tag-pill { padding: 6px 12px; border-radius: 12px; background: var(--brand-bg); border: 1px solid transparent; color: var(--ink); font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: all 0.2s; }
-        .tag-pill.active { background: var(--brand-yellow); color: var(--brand-blue); border-color: var(--brand-yellow); }
+        .tag-pill { padding: 6px 12px; border-radius: 12px; background: var(--linen); border: 1px solid transparent; color: var(--ink); font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: all 0.2s; }
+        .tag-pill.active { background: var(--gold); color: var(--pomegranate); border-color: var(--gold); }
 
-        .cat-scroll { display: flex; gap: 8px; padding: 10px 16px 14px; overflow-x: auto; background: var(--brand-white); border-bottom: 1px solid var(--border); }
+        .cat-scroll { display: flex; gap: 8px; padding: 10px 16px 14px; overflow-x: auto; background: var(--card); border-bottom: 1px solid var(--border); }
         .cat-scroll::-webkit-scrollbar { display: none; }
         .cat-pill { padding: 8px 18px; border-radius: 20px; border: 2px solid var(--border); background: transparent; color: var(--muted); font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0; cursor: pointer; transition: all 0.2s; }
-        .cat-pill.active { background: var(--brand-blue); border-color: var(--brand-blue); color: var(--brand-white); }
+        .cat-pill.active { background: var(--pomegranate); border-color: var(--pomegranate); color: var(--card); }
 
         /* ── СЕТКА МЕНЮ ── */
         .menu-container { padding: 20px 16px; }
-        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        .menu-item { background: var(--brand-white); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 12px rgba(73, 180, 192, 0.05); }
-        .item-img-wrap { position: relative; height: 120px; overflow: hidden; background: #eee; }
+        .menu-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+        .menu-item { background: var(--card); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 12px rgba(106, 27, 41, 0.05); }
+        .item-img-wrap { position: relative; height: 124px; overflow: hidden; background: var(--linen); display: flex; align-items: center; justify-content: center; }
+        .item-img-wrap.cut { padding: 8px; }
+        .item-img-wrap.cut .item-img { object-fit: contain; }
+        .item-img-wrap.empty { background: var(--pomegranate); }
+        .item-img-wrap.empty img { width: 58px; height: auto; }
         .item-img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .item-body { padding: 12px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
-        .item-name { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 700; color: var(--brand-blue); line-height: 1.3; margin-bottom: 4px; }
+        .item-meta { font-size: 10px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+        .menu-row { grid-column: span 2; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+        .menu-row .item-name { flex: 1; margin: 0; }
+        .cat-title { grid-column: span 2; font-family: var(--serif); font-size: 30px; font-weight: 700; line-height: 1; color: var(--pomegranate); }
+        .opt-overlay { position: fixed; inset: 0; background: rgba(34,24,22,.55); z-index: 300; display: none; align-items: flex-end; }
+        .opt-overlay.open { display: flex; }
+        .opt-sheet { width: 100%; background: var(--linen); border-radius: 22px 22px 0 0; padding: 22px 16px calc(22px + env(safe-area-inset-bottom, 0px)); }
+        .opt-title { font-family: var(--serif); font-size: 26px; font-weight: 700; color: var(--pomegranate); margin-bottom: 14px; }
+        .opt-row { display: flex; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+        .item-name { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 700; color: var(--pomegranate); line-height: 1.3; margin-bottom: 4px; }
         .item-desc { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 500; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
         .price-row { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
         .price { font-family: 'Montserrat', sans-serif; font-size: 16px; font-weight: 800; color: var(--ink); }
-        .price-sar { font-size: 11px; font-weight: 700; color: var(--brand-teal); margin-left: 2px; }
-        .add-btn { width: 32px; height: 32px; border-radius: 10px; background: var(--brand-teal-light); border: none; color: var(--brand-white); font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; line-height: 1; }
+        .price-sar { font-size: 11px; font-weight: 700; color: var(--pomegranate); margin-left: 2px; }
+        .add-btn { width: 32px; height: 32px; border-radius: 10px; background: var(--pomegranate); border: none; color: var(--card); font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; line-height: 1; }
         .add-btn:active { transform: scale(0.9); }
-        .add-btn.in-cart { background: var(--brand-yellow); color: var(--brand-blue); }
+        .add-btn.in-cart { background: var(--gold); color: var(--pomegranate); }
 
         /* ── ЭЛЕМЕНТЫ ФОРМЫ ── */
-        .order-type-tabs { display: flex; background: var(--brand-white); border: 2px solid var(--border); border-radius: 14px; padding: 4px; margin-bottom: 20px; }
+        .order-type-tabs { display: flex; background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 4px; margin-bottom: 20px; }
         .type-tab { flex: 1; text-align: center; padding: 12px; border-radius: 10px; border: none; background: transparent; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 800; color: var(--muted); cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.5px;}
-        .type-tab.active { background: var(--brand-blue); color: var(--brand-white); }
+        .type-tab.active { background: var(--pomegranate); color: var(--card); }
         .location-field-container { display: flex; gap: 8px; }
-        .gps-btn { background: var(--brand-blue); border: none; border-radius: 12px; width: 50px; color: white; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
-        .gps-btn:active { background: var(--brand-teal); }
-        .confirm-btn { width: 100%; background: var(--brand-yellow); border: none; border-radius: 14px; padding: 18px; font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 1px; color: var(--brand-blue); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+        .gps-btn { background: var(--pomegranate); border: none; border-radius: 12px; width: 50px; color: white; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+        .gps-btn:active { background: var(--pomegranate); }
+        .confirm-btn { width: 100%; background: var(--pomegranate); border: none; border-radius: 14px; padding: 18px; font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 1px; color: var(--card); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
         .confirm-btn:active { transform: scale(0.98); }
 
         /* ── СТРАНИЦЫ И КОРЗИНА ── */
-        #checkout-page, #orders-page, #profile-page { display: none; position: absolute; top: 0; left: 0; width: 100%; min-height: 100vh; background: var(--brand-bg); z-index: 150; padding-bottom: 100px; }
-        .checkout-header { background: var(--brand-teal); padding: 16px; display: flex; align-items: center; position: sticky; top: 0; z-index: 10; height: 60px; }
-        .checkout-back { background: transparent; border: none; color: var(--brand-yellow); font-size: 20px; cursor: pointer; padding: 4px; margin-right: 12px; }
-        .checkout-title { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 800; color: var(--brand-white); letter-spacing: 1.5px; flex: 1; text-align: center; text-transform: uppercase; }
+        #checkout-page, #orders-page, #profile-page { display: none; position: absolute; top: 0; left: 0; width: 100%; min-height: 100vh; background: var(--linen); z-index: 150; padding-bottom: 100px; }
+        .checkout-header { background: var(--pomegranate); padding: 16px; display: flex; align-items: center; position: sticky; top: 0; z-index: 10; height: 60px; }
+        .checkout-back { background: transparent; border: none; color: var(--gold); font-size: 20px; cursor: pointer; padding: 4px; margin-right: 12px; }
+        .checkout-title { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 800; color: var(--card); letter-spacing: 1.5px; flex: 1; text-align: center; text-transform: uppercase; }
         .checkout-body { padding: 20px 16px; }
 
         .empty-cart-view { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 80px 20px; width: 100%; color: var(--muted); }
         .empty-cart-view i { font-size: 64px; color: var(--border); margin-bottom: 20px; }
         .empty-cart-view p { font-family: 'Montserrat', sans-serif; font-size: 16px; font-weight: 600; color: var(--muted); }
 
-        .cart-item { background: var(--brand-white); border-radius: 16px; border: 1px solid var(--border); padding: 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-        .cart-item-name { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 700; color: var(--brand-blue); }
+        .cart-item { background: var(--card); border-radius: 16px; border: 1px solid var(--border); padding: 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .cart-item-name { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 700; color: var(--pomegranate); }
         .cart-item-price { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 4px; }
         .cart-controls { display: flex; align-items: center; gap: 12px; }
-        .qty-btn { width: 32px; height: 32px; border-radius: 10px; border: 2px solid var(--border); background: var(--brand-bg); color: var(--brand-blue); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .qty-btn { width: 32px; height: 32px; border-radius: 10px; border: 2px solid var(--border); background: var(--linen); color: var(--pomegranate); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .qty-num { font-weight: 700; font-size: 16px; color: var(--ink); min-width: 20px; text-align: center; }
-        .total-block { background: var(--brand-blue); border-radius: 16px; padding: 20px; color: var(--brand-white); margin: 20px 0; }
+        .total-block { background: var(--pomegranate); border-radius: 16px; padding: 20px; color: var(--card); margin: 20px 0; }
         .total-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; font-weight: 600; opacity: 0.85; }
         .total-row.main-total { margin-bottom: 0; margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.3); font-size: 16px; font-weight: 700; opacity: 1; }
-        .total-row.main-total .total-sum { font-size: 26px; color: var(--brand-yellow); }
+        .total-row.main-total .total-sum { font-size: 26px; color: var(--gold); }
         .section-divider { display: flex; align-items: center; gap: 12px; margin: 24px 0 16px; }
         .div-line { flex: 1; height: 2px; background: var(--border); }
-        .div-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--brand-blue); text-transform: uppercase;}
+        .div-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--pomegranate); text-transform: uppercase;}
         .field-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
         .field-wrap { margin-bottom: 16px; }
-        .input-field { width: 100%; background: var(--brand-white); border: 2px solid var(--border); border-radius: 12px; padding: 14px 16px; font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600; color: var(--ink); outline: none; transition: all 0.2s; }
-        .input-field:focus { border-color: var(--brand-teal); }
+        .input-field { width: 100%; background: var(--card); border: 2px solid var(--border); border-radius: 12px; padding: 14px 16px; font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600; color: var(--ink); outline: none; transition: all 0.2s; }
+        .input-field:focus { border-color: var(--pomegranate); }
         .input-field.input-error { border-color: var(--error); }
         input[type="time"] { -webkit-appearance: none; -moz-appearance: none; appearance: none; min-height: 50px; }
 
         /* ── ЛИЧНЫЙ КАБИНЕТ ── */
-        .profile-card { background: var(--brand-white); border-radius: 20px; padding: 30px 20px; text-align: center; box-shadow: 0 8px 25px rgba(73, 180, 192, 0.1); border: 1px solid var(--border); margin-top: 10px; }
-        .avatar-wrap { width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 15px; overflow: hidden; border: 3px solid var(--brand-yellow); padding: 3px; background: var(--brand-white); }
+        .profile-card { background: var(--card); border-radius: 20px; padding: 30px 20px; text-align: center; box-shadow: 0 8px 25px rgba(106, 27, 41, 0.1); border: 1px solid var(--border); margin-top: 10px; }
+        .avatar-wrap { width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 15px; overflow: hidden; border: 3px solid var(--gold); padding: 3px; background: var(--card); }
         .avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-        .profile-name { font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 800; color: var(--brand-blue); margin-bottom: 5px; }
-        .profile-status { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; color: var(--brand-teal); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; }
-        .tg-id-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--brand-bg); padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 20px; cursor: pointer; border: 1px solid var(--border); }
-        .balance-box { background: var(--brand-teal); border-radius: 16px; padding: 20px; color: var(--brand-white); display: flex; flex-direction: column; align-items: center; }
+        .profile-name { font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 800; color: var(--pomegranate); margin-bottom: 5px; }
+        .profile-status { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; color: var(--pomegranate); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; }
+        .tg-id-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--linen); padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 20px; cursor: pointer; border: 1px solid var(--border); }
+        .balance-box { background: var(--pomegranate); border-radius: 16px; padding: 20px; color: var(--card); display: flex; flex-direction: column; align-items: center; }
         .balance-label { font-size: 12px; font-weight: 600; opacity: 0.9; margin-bottom: 5px; }
-        .balance-val { font-size: 36px; font-weight: 900; color: var(--brand-yellow); }
-        .balance-val span { font-size: 18px; font-weight: 700; color: var(--brand-white); margin-left: 4px; }
+        .balance-val { font-size: 36px; font-weight: 900; color: var(--gold); }
+        .balance-val span { font-size: 18px; font-weight: 700; color: var(--card); margin-left: 4px; }
         
         .logout-btn { width: 100%; background: transparent; border: 2px solid var(--border); border-radius: 14px; padding: 14px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: var(--muted); cursor: pointer; margin-top: 20px; transition: all 0.2s; text-transform: uppercase; }
-        .logout-btn:active { background: var(--border); color: var(--brand-blue); }
+        .logout-btn:active { background: var(--border); color: var(--pomegranate); }
 
         /* ── BOTTOM NAV (4 ВКЛАДКИ) ── */
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--brand-white); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 200; box-shadow: 0 -4px 15px rgba(0,0,0,0.03); }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 200; box-shadow: 0 -4px 15px rgba(0,0,0,0.03); }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; color: var(--muted); font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 600; width: 25%; }
         .nav-item i { font-size: 20px; }
-        .nav-item.active { color: var(--brand-blue); }
+        .nav-item.active { color: var(--pomegranate); }
         .nav-cart-wrap { position: relative; }
-        .cart-badge { position: absolute; top: -6px; right: -8px; background: var(--brand-yellow); color: var(--brand-blue); font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: none; align-items: center; justify-content: center; border: 2px solid var(--brand-white); }
+        .cart-badge { position: absolute; top: -6px; right: -8px; background: var(--gold); color: var(--pomegranate); font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: none; align-items: center; justify-content: center; border: 2px solid var(--card); }
 
         /* ── FOOTER ── */
-        .footer { padding: 40px 16px; background: var(--brand-teal); text-align: center; color: var(--brand-white); margin-top: 40px; }
-        .footer-logo { height: 30px; margin-bottom: 30px; object-fit: contain; transform: scale(5.0); display: block; margin-left: auto; margin-right: auto; }
+        .footer { padding: 40px 16px; background: var(--pomegranate); text-align: center; color: var(--card); margin-top: 40px; }
+        .footer-logo { height: 84px; margin: 0 auto 18px; object-fit: contain; display: block; }
+        .footer a { color: var(--gold); }
         .footer p { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.9); margin: 6px 0; }
         .no-items { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; font-weight: 600; grid-column: span 2; }
     </style>
@@ -231,11 +245,11 @@
             </div>
             <div class="header-right">
                 <div class="header-points" id="header-points-display" onclick="showProfile()">
-                    <i class="fas fa-star"></i> <span id="header-points-val">0</span> SAR
+                    <i class="fas fa-user"></i> <span id="header-points-val"></span>
                 </div>
             </div>
         </div>
-        <img src="logo.png" alt="Yurt" class="header-logo">
+        <img src="assets/logo-light.png" alt="Yurt" class="header-logo">
     </div>
     <div class="header-bottom-line"></div>
 
@@ -254,7 +268,7 @@
         </div>
 
         <div class="footer">
-            <img src="logo.png" alt="Yurt" class="footer-logo">
+            <img src="assets/logo-light.png" alt="Yurt" class="footer-logo">
             <p>📍 As Safiyyah Museum and Park, 4th floor</p>
            <p>📞 <a href="https://t.me/+966552853176">+966 55 2853176</a></p>
             <p id="lbl-work">🕒 11:00 AM — 11:00 PM</p>
@@ -277,12 +291,12 @@
 
             <div id="cart-items"></div>
 
-            <div class="cart-item" id="bonus-spend-row" style="display: none; justify-content: space-between; align-items: center; border: 2px dashed var(--brand-teal); margin-top: 15px;">
+            <div class="cart-item" id="bonus-spend-row" style="display: none; justify-content: space-between; align-items: center; border: 2px dashed var(--pomegranate); margin-top: 15px;">
                 <div>
                     <div class="cart-item-name" id="lbl-use-bonuses">Списать бонусы</div>
                     <div class="cart-item-price"><span id="lbl-avail-points">Доступно:</span> <span id="checkout-avail-points">0</span> SAR</div>
                 </div>
-                <input type="checkbox" id="use-bonus-checkbox" onchange="updateCartUI()" style="transform: scale(1.6); margin-right: 10px; accent-color: var(--brand-teal);">
+                <input type="checkbox" id="use-bonus-checkbox" onchange="updateCartUI()" style="transform: scale(1.6); margin-right: 10px; accent-color: var(--pomegranate);">
             </div>
 
             <div class="total-block">
@@ -290,11 +304,11 @@
                     <span id="lbl-break-items">Блюда:</span>
                     <span><span id="cart-subtotal">0</span> SAR</span>
                 </div>
-                <div class="total-row" id="row-delivery-fee" style="display: flex; color: var(--muted);">
+                <div class="total-row" id="row-delivery-fee" style="display: flex;">
                     <span id="lbl-delivery-fee">🛵 Доставка:</span>
                     <span id="cart-delivery-fee">15 SAR</span>
                 </div>
-                <div class="total-row" id="row-bonus-discount" style="display: none; color: var(--brand-yellow);">
+                <div class="total-row" id="row-bonus-discount" style="display: none; color: var(--gold);">
                     <span id="lbl-break-discount">Скидка бонусами:</span>
                     <span>-<span id="cart-bonus-discount">0</span> SAR</span>
                 </div>
@@ -344,7 +358,7 @@
                 <div style="display:flex;gap:10px;margin-top:2px;">
                     <button id="pay-btn-cash" onclick="selectPayment('cash')" type="button" style="
                         flex:1; padding:12px 8px; border-radius:12px;
-                        border:2px solid var(--brand-teal); background:var(--brand-teal);
+                        border:2px solid var(--pomegranate); background:var(--pomegranate);
                         color:white; font-family:'Montserrat',sans-serif;
                         font-size:12px; font-weight:700; cursor:pointer;
                         display:flex; align-items:center; justify-content:center; gap:6px;
@@ -421,24 +435,33 @@
                 
                 <!-- Статистика -->
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;">
-                    <div style="background:var(--brand-bg);border-radius:12px;padding:14px;text-align:center;border:1px solid var(--border);">
+                    <div style="background:var(--linen);border-radius:12px;padding:14px;text-align:center;border:1px solid var(--border);">
                         <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:6px;" id="lbl-prof-orders-count">ЗАКАЗОВ</div>
-                        <div style="font-size:24px;font-weight:800;color:var(--brand-blue);" id="user-orders-count">0</div>
+                        <div style="font-size:24px;font-weight:800;color:var(--pomegranate);" id="user-orders-count">0</div>
                     </div>
-                    <div style="background:var(--brand-bg);border-radius:12px;padding:14px;text-align:center;border:1px solid var(--border);">
+                    <div style="background:var(--linen);border-radius:12px;padding:14px;text-align:center;border:1px solid var(--border);">
                         <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:6px;" id="lbl-prof-cashback">КЭШБЭК</div>
-                        <div style="font-size:14px;font-weight:800;color:var(--brand-teal);">5%</div>
+                        <div style="font-size:14px;font-weight:800;color:var(--pomegranate);">5%</div>
                     </div>
                 </div>
 
                 <div class="balance-box">
                     <div class="balance-label" id="lbl-your-balance">Ваш баланс бонусов</div>
-                    <div class="balance-val"><span style="color: var(--brand-yellow); font-size: inherit;" id="user-points-val">0</span> <span>SAR</span></div>
+                    <div class="balance-val"><span style="color: var(--gold); font-size: inherit;" id="user-points-val">0</span> <span>SAR</span></div>
                 </div>
 
 
             </div>
 
+        </div>
+    </div>
+
+    <!-- ВЫБОР ВАРИАНТА (начинка, соус) -->
+    <div class="opt-overlay" id="opt-overlay" onclick="if(event.target===this) closeOptions()">
+        <div class="opt-sheet">
+            <div class="opt-title" id="opt-title"></div>
+            <div id="opt-list"></div>
+            <button class="confirm-btn" onclick="closeOptions()"><span id="opt-done">ГОТОВО</span></button>
         </div>
     </div>
 
@@ -466,7 +489,7 @@
     </div>
 
 <script>
-    let currentLang = 'ru';
+    let currentLang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ru';
     let userPoints = 0;
     let userOrdersCount = 0;
     let userName = "";
@@ -475,7 +498,7 @@
 
     // ── ВСТАВЬ СВОЙ IP СЕРВЕРА (без слеша в конце) ──
     const SERVER_URL = "https://165-245-209-9.nip.io";
-    let activeCat = 'salads';
+    let activeCat = 'main';
     let activeTag = 'all';
     let orderType = 'delivery';
     let selectedPayment = 'cash'; // наличные по умолчанию
@@ -487,15 +510,15 @@
         const cardBtn = document.getElementById('pay-btn-card');
         if (!cashBtn || !cardBtn) return;
         if (method === 'cash') {
-            cashBtn.style.background    = 'var(--brand-teal)';
-            cashBtn.style.borderColor   = 'var(--brand-teal)';
+            cashBtn.style.background    = 'var(--pomegranate)';
+            cashBtn.style.borderColor   = 'var(--pomegranate)';
             cashBtn.style.color         = 'white';
             cardBtn.style.background    = 'white';
             cardBtn.style.borderColor   = 'var(--border)';
             cardBtn.style.color         = 'var(--muted)';
         } else {
-            cardBtn.style.background    = 'var(--brand-teal)';
-            cardBtn.style.borderColor   = 'var(--brand-teal)';
+            cardBtn.style.background    = 'var(--pomegranate)';
+            cardBtn.style.borderColor   = 'var(--pomegranate)';
             cardBtn.style.color         = 'white';
             cashBtn.style.background    = 'white';
             cashBtn.style.borderColor   = 'var(--border)';
@@ -504,104 +527,140 @@
     }
 
     const categories = {
-        salads:     { ru: "Салаты",          en: "Salads" },
-        main:       { ru: "Основные",         en: "Main Dishes" },
+        main:       { ru: "Основные блюда",   en: "Main Dishes" },
+        grill:      { ru: "Гриль",            en: "Grill" },
         soups:      { ru: "Супы",             en: "Soups" },
-        snacks:     { ru: "Закуски",          en: "Hot Snacks" },
-        kebabs:     { ru: "Кебабы",           en: "Kebabs" },
-        grilled:    { ru: "Гриль",            en: "Grilled" },
-        sides:      { ru: "Гарниры",          en: "Side Dishes" },
-        bread:      { ru: "Хлеб",             en: "Bread" },
-        lemonads:   { ru: "Лимонады",         en: "Lemonads" },
-        desserts:   { ru: "Десерты",          en: "Desserts" },
-        drinks:     { ru: "Напитки",          en: "Drinks" },
-        juice:      { ru: "Соки/Вода",        en: "Juice/Water" },
-        coffee:     { ru: "Кофе",             en: "Coffee" },
+        platters:   { ru: "Фирменные блюда",  en: "Signature Platters" },
+        asian:      { ru: "Азиатская кухня",  en: "Asian Cuisine" },
+        lagman:     { ru: "Лагманы",          en: "Lagman Selection" },
+        salads:     { ru: "Салаты",           en: "Salads" },
+        snacks:     { ru: "Горячие закуски",  en: "Hot Snacks" },
+        sides:      { ru: "Гарниры и хлеб",   en: "Sides & Bread" },
+        desserts:   { ru: "Чизкейки и десерты", en: "Cheesecakes & Desserts" },
+        lemonades:  { ru: "Лимонады",         en: "Lemonades" },
         tea:        { ru: "Чай",              en: "Tea" },
+        coffee:     { ru: "Кофе",             en: "Coffee" },
+        drinks:     { ru: "Напитки",          en: "Drinks" },
         sauces:     { ru: "Соусы",            en: "Sauces" }
     };
 
+    // price: цена в SAR; img: файл из assets/dishes (null: без фото);
+    // opts: варианты на выбор; key: код блюда, который знает бот
     const menuItems = [
-        { id: 's1', cat: 'salads', price: 12, tags: [], ru: { n: 'Соленые огурцы', d: 'хрустящие маринованные огурчики' }, en: { n: 'Pickled Cucumber', d: 'crunchy pickled cucumbers' } },
-        { id: 's2', cat: 'salads', price: 12, tags: [], ru: { n: 'Витаминный салат', d: 'свежие овощи и зелень' }, en: { n: 'Vitamin Salad', d: 'fresh vegetables and greens' } },
-        { id: 's3', cat: 'salads', price: 12, tags: ['spicy'], ru: { n: 'Огурцы по-корейски', d: 'острые огурцы со специями' }, en: { n: 'Spicy Cucumbers', d: 'spicy seasoned cucumbers' } },
-        { id: 's4', cat: 'salads', price: 12, tags: ['hit'], ru: { n: 'Салат Бахор', d: 'традиционный весенний салат' }, en: { n: 'Bahor Salad', d: 'traditional spring salad' } },
-        { id: 's5', cat: 'salads', price: 12, tags: ['hit'], ru: { n: 'Салат Ачичук', d: 'помидоры, лук, тонкая нарезка' }, en: { n: 'Achichuk Salad', d: 'thinly sliced tomatoes and onions' } },
-        { id: 'sn1', cat: 'snacks', price: 10, tags: ['meat', 'hit'], ru: { n: 'Ассорти самсы (Курица и Сыр / Говядина)', d: 'сочная домашняя выпечка' }, en: { n: 'Samsa Selection (Chicken & Cheese / Beef)', d: 'savory pastry filled with meat or cheese' } },
-        { id: 'sn2', cat: 'snacks', price: 30, tags: ['meat', 'hit'], ru: { n: 'Чебурек', d: 'хрустящее тесто, сочный фарш' }, en: { n: 'Cheburek', d: 'deep-fried pastry with minced meat stuffing' } },
-        { id: 'sn3', cat: 'snacks', price: 30, tags: ['meat'], ru: { n: 'Долма из говядины', d: 'виноградные листья, говядина, рис' }, en: { n: 'Beef Dolma', d: 'grape leaves stuffed with minced beef and rice' } },
-        { id: 'k1', cat: 'kebabs', price: 30, tags: ['meat', 'hit'], ru: { n: 'Ассорти кебабов (2 шт)', d: 'нежное мясо на гриле' }, en: { n: 'Kebab Selection (2 Pcs)', d: 'tender grilled kebab skewers' } },
-        { id: 'k2', cat: 'kebabs', price: 300, tags: ['meat', 'hit'], ru: { n: 'Сет ассорти кебабов (20 шт)', d: 'большой набор для компании' }, en: { n: 'Set Kebabs Selection (20 Pc)', d: 'large set of various skewers for a group' } },
-        { id: 'g1', cat: 'grilled', price: 35, tags: ['meat', 'spicy', 'hit'], ru: { n: 'Шаурма с говядиной на гриле', d: 'сочная говядина в лаваше с соусом' }, en: { n: 'Grilled Beef Shawarma', d: 'juicy grilled beef wrap with signature sauce' } },
-        { id: 'g2', cat: 'grilled', price: 30, tags: ['meat', 'hit'], ru: { n: 'Шаурма с курицей на гриле', d: 'нежная курица на гриле в лаваше' }, en: { n: 'Shawarma with Grilled Chicken', d: 'tender grilled chicken wrap with garlic paste' } },
-        { id: 'sp1', cat: 'soups', price: 25, tags: ['meat', 'hit'], ru: { n: 'Шурпа', d: 'наваристый суп с мясом и крупными овощами' }, en: { n: 'Shurpa', d: 'rich traditional meat broth with large vegetables' } },
-        { id: 'sp2', cat: 'soups', price: 25, tags: ['hit'], ru: { n: 'Суп Пельмени', d: 'горячий суп с домашними пельменями' }, en: { n: 'Pelmeni Soup', d: 'warm soup with savory handmade dumplings' } },
-        { id: 'sp3', cat: 'soups', price: 25, tags: ['meat'], ru: { n: 'Мастава', d: 'густой рисовый суп с говядиной' }, en: { n: 'Mastava Soup', d: 'hearty traditional rice and beef soup' } },
-        { id: 'sp4', cat: 'soups', price: 30, tags: ['meat'], ru: { n: 'Окрошка с говядиной', d: 'освежающий холодный суп' }, en: { n: 'Okroshka with Beef', d: 'refreshing traditional cold soup with beef' } },
-        { id: 'm1', cat: 'main', price: 35, tags: ['meat', 'hit'], ru: { n: 'Плов', d: 'фирменный праздничный плов с говядиной' }, en: { n: 'Plov', d: 'signature uzbek festive rice dish with beef' } },
-        { id: 'm2', cat: 'main', price: 25, tags: ['meat'], ru: { n: 'Ганфан', d: 'рис с сочным мясным соусом и овощами' }, en: { n: 'Ganfan', d: 'steamed rice topped with rich meat and vegetable stir-fry' } },
-        { id: 'm3', cat: 'main', price: 25, tags: ['meat'], ru: { n: 'Курица Табака', d: 'цыпленок с хрустящей корочкой и гарниром' }, en: { n: 'Tabaka Chicken', d: 'crispy pan-fried chicken served with a side dish' } },
-        { id: 'm4', cat: 'main', price: 40, tags: ['meat', 'hit'], ru: { n: 'Бешбармак', d: 'домашнее тесто с отварной говядиной и луком' }, en: { n: 'Beshbarmak', d: 'handmade dough layers with tender boiled beef and onions' } },
-        { id: 'm5', cat: 'main', price: 30, tags: ['meat', 'hit'], ru: { n: 'Манты (4 шт)', d: 'тонкое тесто на пару с начинкой из говядины' }, en: { n: 'Mantu 4 Pcs', d: 'steamed thin dough wrappers with juicy minced beef' } },
-        { id: 'm6', cat: 'main', price: 35, tags: ['meat'], ru: { n: 'Лагман', d: 'Тянутая лапша с мясом и подливом' }, en: { n: 'Lagman', d: 'hand-pulled noodles with rich meat and vegetable broth' } },
-        { id: 'm7', cat: 'main', price: 40, tags: ['meat'], ru: { n: 'Казан Кебаб с курицей', d: 'обжаренная курица с золотистым картофелем' }, en: { n: 'Chicken Kebab Cauldron', d: 'fried chicken served with crispy roasted potatoes' } },
-        { id: 'm8', cat: 'main', price: 40, tags: ['meat'], ru: { n: 'Жареные пельмени', d: 'хрустящие mini-пельмени с говядиной' }, en: { n: 'Fried Dumplings', d: 'crispy pan-fried mini dumplings filled with beef' } },
-        { id: 'sd1', cat: 'sides', price: 8, tags: [], ru: { n: 'Рис Басмати', d: '' }, en: { n: 'Basmati Rice', d: '' } },
-        { id: 'sd2', cat: 'sides', price: 8, tags: [], ru: { n: 'Рис с овощами', d: '' }, en: { n: 'Rice with Veggies', d: '' } },
-        { id: 'sd3', cat: 'sides', price: 12, tags: ['hit'], ru: { n: 'Картофель Фри', d: '' }, en: { n: 'French Fries', d: '' } },
-        { id: 'br1', cat: 'bread', price: 5, tags: ['hit'], ru: { n: 'Лепешка Кулча', d: '' }, en: { n: 'Kulcha Bread', d: '' } },
-        { id: 'br2', cat: 'bread', price: 10, tags: [], ru: { n: 'Баурсак', d: '' }, en: { n: 'Baursaq', d: '' } },
-        { id: 'l1', cat: 'lemonads', price: 14, tags: [], ru: { n: 'Розовая Матча', d: 'Pink' }, en: { n: 'Pink Matcha', d: 'Pink' } },
-        { id: 'l2', cat: 'lemonads', price: 14, tags: [], ru: { n: 'Голубая Матча Анчан', d: 'Anchan Blueberry' }, en: { n: 'Anchan Blueberry Matcha', d: 'Anchan Blueberry' } },
-        { id: 'l3', cat: 'lemonads', price: 14, tags: [], ru: { n: 'Матча Манго Кокос', d: 'Mango Coconut' }, en: { n: 'Mango Coconut Matcha', d: 'Mango Coconut' } },
-        { id: 'l4', cat: 'lemonads', price: 15, tags: ['hit'], ru: { n: 'Свежий Апельсин', d: 'Fresh Orange' }, en: { n: 'Fresh Orange Juice', d: 'Fresh Orange' } },
-        { id: 'l5', cat: 'lemonads', price: 14, tags: [], ru: { n: 'Ягодный лимонад', d: 'Berry Lemonade' }, en: { n: 'Berry Lemonade', d: 'Berry Lemonade' } },
-        { id: 'l6', cat: 'lemonads', price: 14, tags: ['hit'], ru: { n: 'Цитрусовый лимонад', d: 'Citrus Lemonade' }, en: { n: 'Citrus Lemonade', d: 'Citrus Lemonade' } },
-        { id: 'ds1', cat: 'desserts', price: 25, tags: ['hit'], ru: { n: 'Сан-Себастьян Классический', d: '' }, en: { n: 'San Sebastian', d: '' } },
-        { id: 'ds2', cat: 'desserts', price: 25, tags: [], ru: { n: 'Сан-Себастьян с Нутеллой', d: '' }, en: { n: 'San Sebastian with Nutella', d: '' } },
-        { id: 'ds3', cat: 'desserts', price: 25, tags: ['hit'], ru: { n: 'Фисташковый чизкейк', d: '' }, en: { n: 'Pistachio Cheese Cake', d: '' } },
-        { id: 'ds4', cat: 'desserts', price: 15, tags: [], ru: { n: 'Баурсак в шоколаде', d: '' }, en: { n: 'Baursaq Chocolate', d: '' } },
-        { id: 'ds5', cat: 'desserts', price: 15, tags: [], ru: { n: 'Баурсак фисташковый', d: '' }, en: { n: 'Baursaq Pistachio', d: '' } },
-        { id: 'ds6', cat: 'desserts', price: 15, tags: [], ru: { n: 'Баурсак со сгущенкой', d: '' }, en: { n: 'Baursaq with Condensed Milk', d: '' } },
-        { id: 'ds7', cat: 'desserts', price: 20, tags: [], ru: { n: 'Шоколад Казахстан', d: '100 грамм' }, en: { n: 'Chocolate Kazakhstan', d: '100g' } },
-        { id: 'ds8', cat: 'desserts', price: 25, tags: [], ru: { n: 'Бельгийские вафли', d: '' }, en: { n: 'Belgian Waffles', d: '' } },
-        { id: 'ds9', cat: 'desserts', price: 20, tags: [], ru: { n: 'Арбузная нарезка', d: '' }, en: { n: 'Watermelon', d: '' } },
-        { id: 'dr1', cat: 'drinks', price: 6, tags: [], ru: { n: 'Coca Cola 245 ml', d: '' }, en: { n: 'Coca Cola 245 ml', d: '' } },
-        { id: 'dr2', cat: 'drinks', price: 6, tags: [], ru: { n: 'Pepsi 245 ml', d: '' }, en: { n: 'Pepsi 245 ml', d: '' } },
-        { id: 'dr3', cat: 'drinks', price: 6, tags: [], ru: { n: '7Up 250 ml', d: '' }, en: { n: '7Up 250 ml', d: '' } },
-        { id: 'dr4', cat: 'drinks', price: 6, tags: [], ru: { n: 'Mirinda 250 ml', d: '' }, en: { n: 'Mirinda 250 ml', d: '' } },
-        { id: 'dr5', cat: 'drinks', price: 6, tags: [], ru: { n: 'Kinza 250ml', d: '' }, en: { n: 'Kinza 250ml', d: '' } },
-        { id: 'j1', cat: 'juice', price: 15, tags: [], ru: { n: 'Айс-ти', d: 'Ice Tea' }, en: { n: 'Ice Tea', d: 'Ice Tea' } },
-        { id: 'j2', cat: 'juice', price: 15, tags: [], ru: { n: 'Свежий морковный сок', d: '' }, en: { n: 'Fresh Carrot Juice', d: '' } },
-        { id: 'j3', cat: 'juice', price: 10, tags: ['hit'], ru: { n: 'Айран', d: '' }, en: { n: 'Airan', d: '' } },
-        { id: 'j4', cat: 'juice', price: 15, tags: [], ru: { n: 'Апельсиновый сок', d: '' }, en: { n: 'Orange Juice', d: '' } },
-        { id: 'j5', cat: 'juice', price: 15, tags: [], ru: { n: 'Свежий яблочный сок', d: '' }, en: { n: 'Fresh Apple Juice', d: '' } },
-        { id: 'j6', cat: 'juice', price: 2, tags: [], ru: { n: 'Концентрированное молоко', d: '' }, en: { n: 'Evaporated Milk', d: '' } },
-        { id: 'j7', cat: 'juice', price: 2, tags: [], ru: { n: 'Вода', d: '' }, en: { n: 'Water', d: '' } },
-        { id: 'cf1', cat: 'coffee', price: 10, tags: [], ru: { n: 'Эспрессо кофе', d: '' }, en: { n: 'Espresso Coffee', d: '' } },
-        { id: 'cf2', cat: 'coffee', price: 13, tags: [], ru: { n: 'Эспрессо Лонг', d: '' }, en: { n: 'Espresso Long', d: '' } },
-        { id: 'cf3', cat: 'coffee', price: 12, tags: [], ru: { n: 'Американо кофе', d: '' }, en: { n: 'Americano Coffee', d: '' } },
-        { id: 'cf4', cat: 'coffee', price: 15, tags: ['hit'], ru: { n: 'Капучино кофе', d: '' }, en: { n: 'Cappuccino Coffee', d: '' } },
-        { id: 'cf5', cat: 'coffee', price: 15, tags: ['hit'], ru: { n: 'Латте кофе', d: '' }, en: { n: 'Late Coffee', d: '' } },
-        { id: 'cf6', cat: 'coffee', price: 20, tags: [], ru: { n: 'Колд Брю', d: '' }, en: { n: 'Cold Brew', d: '' } },
-        { id: 'cf7', cat: 'coffee', price: 12, tags: [], ru: { n: 'Айс Американо', d: '' }, en: { n: 'Iced Americano', d: '' } },
-        { id: 't1', cat: 'tea', price: 5, tags: [], ru: { n: 'Чай с мятой', d: '' }, en: { n: 'Mint Tea', d: '' } },
-        { id: 't2', cat: 'tea', price: 5, tags: [], ru: { n: 'Чай с лимоном', d: '' }, en: { n: 'Lemon Tea', d: '' } },
-        { id: 't3', cat: 'tea', price: 12, tags: ['hit'], ru: { n: 'Чай Карак', d: '' }, en: { n: 'Karak Tea', d: '' } },
-        { id: 't4', cat: 'tea', price: 17, tags: ['hit'], ru: { n: 'Ташкентский чай', d: '' }, en: { n: 'Tashkent Tea', d: '' } },
-        { id: 't5', cat: 'tea', price: 17, tags: ['hit'], ru: { n: 'Марокканский чай', d: '' }, en: { n: 'Moroccan Tea', d: '' } },
-        { id: 't6', cat: 'tea', price: 17, tags: [], ru: { n: 'Молочный Оолонго', d: '' }, en: { n: 'Milk Oolong', d: '' } },
-        { id: 't7', cat: 'tea', price: 17, tags: [], ru: { n: 'Имбирный чай', d: '' }, en: { n: 'Ginger Tea', d: '' } },
-        { id: 't8', cat: 'tea', price: 17, tags: [], ru: { n: 'Малиновый чай', d: '' }, en: { n: 'Raspberry Tea', d: '' } },
-        { id: 't9', cat: 'tea', price: 12, tags: [], ru: { n: 'Чайник черного чая', d: '' }, en: { n: 'Tea Pot (Black)', d: '' } },
-        { id: 't10', cat: 'tea', price: 10, tags: [], ru: { n: 'Чайник зеленого чая', d: '' }, en: { n: 'Tea Pot (Green)', d: '' } },
-        { id: 'sc1', cat: 'sauces', price: 8, tags: [], ru: { n: 'Соус Нутелла', d: '' }, en: { n: 'Nutella Sauce', d: '' } },
-        { id: 'sc2', cat: 'sauces', price: 10, tags: [], ru: { n: 'Бельгийский шоколад', d: '' }, en: { n: 'Belgian Chocolate', d: '' } },
-        { id: 'sc3', cat: 'sauces', price: 8, tags: [], ru: { n: 'Сгущенное молоко', d: '' }, en: { n: 'Condensed Milk', d: '' } },
-        { id: 'sc4', cat: 'sauces', price: 2, tags: ['hit'], ru: { n: 'Чесночный соус', d: '' }, en: { n: 'Garlic Sauce', d: '' } },
-        { id: 'sc5', cat: 'sauces', price: 3, tags: [], ru: { n: 'Йогурт', d: '' }, en: { n: 'Yogurt', d: '' } },
-        { id: 'sc6', cat: 'sauces', price: 3, tags: [], ru: { n: 'Томатный соус', d: '' }, en: { n: 'Tomato Sauce', d: '' } }
+        {"id": "plov", "cat": "main", "price": 35, "img": "plov.webp", "tags": ["meat", "hit"], "ru": {"n": "Плов из казана", "d": "Традиционный узбекский плов с говядиной, жёлтой морковью, специями и целыми головками чеснока"}, "en": {"n": "Qazan Plov", "d": "Traditional Uzbek pilaf with tender beef, sweet yellow carrots, spices and whole garlic cloves"}, "g": 350, "kcal": 670},
+        {"id": "mantu", "cat": "main", "price": 30, "img": "mantu.webp", "tags": ["meat", "hit"], "ru": {"n": "Манты · 4 шт", "d": "Паровые манты с сочным мясом, луком и специями"}, "en": {"n": "Mantu · 4 pcs", "d": "Steamed dumplings with juicy meat, onions and spices"}, "g": 230, "opts": [{"ru": "со сметаной", "en": "with sour cream"}, {"ru": "с томатным соусом", "en": "with tomato sauce"}]},
+        {"id": "kebab-20", "cat": "grill", "price": 250, "img": "kebab-20.webp", "tags": ["meat", "hit"], "ru": {"n": "Набор кебабов · 20 шт", "d": "Большое блюдо на углях: рубленое мясо и нежные кусочки, маринованный лук и зелень. Для компании"}, "en": {"n": "Kebab Selection · 20 pcs", "d": "A platter of 20 flame-grilled kebabs with pickled onions and herbs, perfect for sharing"}, "g": 3400, "kcal": 3800, "key": "k2"},
+        {"id": "ny-steak", "cat": "grill", "price": 49, "img": "ny-steak.webp", "tags": ["meat", "hit"], "ru": {"n": "Стейк Нью-Йорк", "d": "Сочный стейк на гриле с овощным гарниром"}, "en": {"n": "New York Steak", "d": "Juicy grilled strip steak with a side of vegetables"}, "g": 200, "kcal": 660},
+        {"id": "kebab-2", "cat": "grill", "price": 30, "img": "kebab-2.webp", "tags": ["meat"], "ru": {"n": "Набор кебабов · 2 шт", "d": "Два сочных кебаба с маринованным луком и зеленью"}, "en": {"n": "Kebab Selection · 2 pcs", "d": "Two juicy kebabs with pickled onions and herbs"}, "g": 340, "kcal": 380, "opts": [{"ru": "рубленое мясо", "en": "minced meat"}, {"ru": "кусочки мяса", "en": "meat chunks"}]},
+        {"id": "kofte", "cat": "grill", "price": 32, "img": "kofte.webp", "tags": ["meat", "hit"], "ru": {"n": "Кефте · 3 шт", "d": "Мясные котлетки с болгарским перцем и зеленью, внутри моцарелла"}, "en": {"n": "Kofte · 3 pcs", "d": "Minced meat fingers with peppers and herbs, filled with mozzarella"}, "g": 180, "kcal": 420},
+        {"id": "chicken-thighs", "cat": "grill", "price": 35, "img": "chicken-thighs.webp", "tags": ["meat"], "ru": {"n": "Куриные бёдра", "d": "Сочные бёдра на гриле со специями, луком и зеленью"}, "en": {"n": "Chicken Thighs", "d": "Juicy grilled chicken thighs with spices, onions and herbs"}, "g": 400, "kcal": 949},
+        {"id": "chicken-fillet", "cat": "grill", "price": 35, "img": "chicken-fillet.webp", "tags": ["meat"], "ru": {"n": "Куриное филе", "d": "Сочная куриная грудка на гриле с луком и зеленью"}, "en": {"n": "Chicken Fillet", "d": "Juicy grilled chicken breast with onions and fresh herbs"}, "g": 300, "kcal": 759},
+        {"id": "jaz-kebab", "cat": "grill", "price": 15, "img": "jaz-kebab.webp", "tags": ["meat"], "ru": {"n": "Джаз кебаб · 1 шт", "d": "Маринованная баранина с луком и зеленью"}, "en": {"n": "Jaz Kebab · 1 pc", "d": "Marinated lamb with onions and herbs"}},
+        {"id": "mol-jaz-kebab", "cat": "grill", "price": 15, "img": "mol-jaz-kebab.webp", "tags": ["meat"], "ru": {"n": "Мол Джаз кебаб · 1 шт", "d": "Маринованная говядина с луком и зеленью"}, "en": {"n": "Mol Jaz Kebab · 1 pc", "d": "Marinated beef with onions and herbs"}},
+        {"id": "lula-kebab", "cat": "grill", "price": 15, "img": "lula-kebab.webp", "tags": ["meat"], "ru": {"n": "Люля-кебаб · 1 шт", "d": "Рубленое мясо с луком, на углях"}, "en": {"n": "Minced Meat Kebab · 1 pc", "d": "Minced meat and onion, charcoal-grilled"}},
+        {"id": "chicken-shashlik", "cat": "grill", "price": 15, "img": "chicken-shashlik.webp", "tags": ["meat"], "ru": {"n": "Куриный шашлык · 1 шт", "d": "Маринованная курица с луком и зеленью"}, "en": {"n": "Chicken Shashlik · 1 pc", "d": "Marinated chicken with onions and herbs"}},
+        {"id": "chicken-wings", "cat": "grill", "price": 15, "img": "chicken-wings.webp", "tags": ["meat"], "ru": {"n": "Куриные крылышки", "d": "Пряные крылышки с луком и зеленью"}, "en": {"n": "Chicken Wings", "d": "Spiced wings with onions and herbs"}},
+        {"id": "mastava", "cat": "soups", "price": 25, "img": "mastava.webp", "tags": ["meat", "hit"], "ru": {"n": "Мастава", "d": "Наваристый узбекский суп с говядиной, рисом, овощами и специями, со сметаной"}, "en": {"n": "Mastava", "d": "Hearty Uzbek soup with beef, rice, vegetables and spices, topped with sour cream"}, "g": 350, "kcal": 260},
+        {"id": "shurpa", "cat": "soups", "price": 25, "img": "shurpa.webp", "tags": ["meat", "hit"], "ru": {"n": "Шурпа", "d": "Наваристый говяжий бульон с бараниной, картофелем, морковью, луком и кинзой"}, "en": {"n": "Shurpa", "d": "Rich beef broth with tender lamb, potatoes, carrots, onions and cilantro"}, "g": 350, "kcal": 219},
+        {"id": "okroshka", "cat": "soups", "price": 30, "img": "okroshka.webp", "tags": ["meat"], "ru": {"n": "Окрошка с говядиной", "d": "Холодный суп на кефире с говядиной, огурцами, редисом и картофелем"}, "en": {"n": "Okroshka with Beef", "d": "Chilled kefir soup with beef, cucumbers, radishes and potatoes"}, "g": 480, "kcal": 260},
+        {"id": "pelmeni", "cat": "soups", "price": 29, "img": "pelmeni.webp", "tags": ["meat"], "ru": {"n": "Пельмени", "d": "Ручная лепка, мясной фарш, сметана и укроп"}, "en": {"n": "Pelmeni", "d": "Hand-made dumplings with minced meat, sour cream and dill"}},
+        {"id": "tore-tabaq", "cat": "platters", "price": 175, "img": "tore-tabaq.webp", "tags": ["meat", "hit"], "ru": {"n": "Торе табак · на 4 персоны", "d": "Нежная баранина на кости, томлённая с картофелем и сладким перцем"}, "en": {"n": "Tore Tabaq · for 4", "d": "Tender bone-in mutton slow-braised with potatoes and peppers"}},
+        {"id": "dapanji", "cat": "platters", "price": 149, "img": "dapanji.webp", "tags": ["meat", "hit"], "ru": {"n": "Дапанжи · на 4 персоны", "d": "Курица на кости, томлённая с картофелем и перцем"}, "en": {"n": "Dapanji · for 4", "d": "Savory bone-in chicken slow-braised with potatoes and peppers"}},
+        {"id": "qazan-kebab", "cat": "asian", "price": 40, "img": "qazan-kebab.webp", "tags": ["meat", "hit"], "ru": {"n": "Казан-кебаб", "d": "Нежная обжаренная говядина с хрустящим золотистым картофелем"}, "en": {"n": "Qazan Kebab", "d": "Pan-seared tender beef with crispy golden potatoes"}},
+        {"id": "qazan-lamb-ribs", "cat": "asian", "price": 45, "img": "qazan-lamb-ribs.webp", "tags": ["meat"], "ru": {"n": "Бараньи рёбра в казане", "d": "Хрустящие рёбра ягнёнка в специях, приготовленные в казане"}, "en": {"n": "Qazan Lamb Ribs", "d": "Crispy, spice-rubbed lamb ribs slow-cooked in a qazan"}},
+        {"id": "sizzling-tabada-beef", "cat": "asian", "price": 30, "img": "sizzling-tabada-beef.webp", "tags": ["meat"], "ru": {"n": "Шипящая говядина табада", "d": "Ломтики говядины с овощами в насыщенном соусе"}, "en": {"n": "Sizzling Tabada Beef", "d": "Sliced beef stir-fried with vegetables in savory sauce"}},
+        {"id": "tabada-chicken", "cat": "asian", "price": 25, "img": "tabada-chicken.webp", "tags": ["meat"], "ru": {"n": "Курица табада", "d": "Нежная обжаренная курица с овощами в насыщенном соусе"}, "en": {"n": "Tabada Chicken", "d": "Tender stir-fried chicken with vegetables in savory sauce"}},
+        {"id": "qazan-meat-potato", "cat": "asian", "price": 23, "img": "qazan-meat-potato.webp", "tags": ["meat"], "ru": {"n": "Мясо с картофелем в казане", "d": "Обжаренная говядина с ломтиками картофеля и сладким перцем"}, "en": {"n": "Qazan Meat and Potato Fry", "d": "Stir-fried beef with sliced potatoes and peppers"}},
+        {"id": "qazan-mushrooms", "cat": "asian", "price": 28, "img": "qazan-mushrooms.webp", "tags": [], "ru": {"n": "Жареные грибы в казане", "d": "Хрустящие обжаренные грибы с чесноком, луком и специями"}, "en": {"n": "Qazan-Fried Mushrooms", "d": "Crispy stir-fried mushrooms with garlic, onions and spices"}},
+        {"id": "mogoru-lagman", "cat": "lagman", "price": 35, "img": "mogoru-lagman.webp", "tags": ["meat"], "ru": {"n": "Могору лагман", "d": "Тянутая лапша с говядиной, грибами и овощами"}, "en": {"n": "Mogoru Lagman", "d": "Hand-pulled noodles topped with beef, mushrooms and vegetables"}},
+        {"id": "homemade-lagman", "cat": "lagman", "price": 35, "img": "homemade-lagman.webp", "tags": ["meat", "hit"], "ru": {"n": "Домашний лагман", "d": "Тянутая лапша с нежной говядиной и овощами"}, "en": {"n": "Homemade Lagman", "d": "Hand-pulled noodles with tender beef and mixed vegetables"}},
+        {"id": "guiru-tsomyang", "cat": "lagman", "price": 35, "img": "guiru-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Гуйру цомян", "d": "Обжаренная тянутая лапша с говядиной и хрустящими овощами"}, "en": {"n": "Guiru Tsomyang", "d": "Stir-fried hand-pulled noodles with beef and crisp vegetables"}},
+        {"id": "suiru-tsomyang", "cat": "lagman", "price": 35, "img": "suiru-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Суйру цомян", "d": "Обжаренная тянутая лапша с тонко нарезанной говядиной и овощами"}, "en": {"n": "Suiru Tsomyang", "d": "Stir-fried hand-pulled noodles with finely sliced beef and vegetables"}},
+        {"id": "din-din-tsomyang", "cat": "lagman", "price": 35, "img": "din-din-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Дин-дин цомян", "d": "Мелко нарезанная тянутая лапша, обжаренная с кубиками говядины и овощами"}, "en": {"n": "Din Din Tsomyang", "d": "Finely chopped hand-pulled noodles stir-fried with diced beef and vegetables"}},
+        {"id": "ganbyan-tsomyang", "cat": "lagman", "price": 35, "img": "ganbyan-tsomyang.webp", "tags": ["meat"], "ru": {"n": "Ганбян цомян", "d": "Лапша, обжаренная на сильном огне с говядиной и овощами, с дымком и лёгкой корочкой"}, "en": {"n": "Ganbyan Tsomyang", "d": "Noodles dry-fried on high heat with beef and vegetables, smoky and slightly crispy"}},
+        {"id": "ginger-lagman", "cat": "lagman", "price": 35, "img": "ginger-lagman.webp", "tags": ["meat"], "ru": {"n": "Лагман с имбирём", "d": "Упругая лапша, отдельно соус из говядины и овощей с имбирём"}, "en": {"n": "Ginger-Infused Lagman", "d": "Chewy noodles with a separate ginger-infused beef and vegetable sauce"}},
+        {"id": "qabyrga-lagman", "cat": "lagman", "price": 35, "img": "qabyrga-lagman.webp", "tags": ["meat"], "ru": {"n": "Кабырга лагман", "d": "Упругая лапша, отдельно томлёные бараньи рёбра и овощной соус"}, "en": {"n": "Qabyrğa Lagman", "d": "Chewy noodles served separately with slow-cooked lamb ribs and vegetable sauce"}},
+        {"id": "moshuru-lagman", "cat": "lagman", "price": 35, "img": "moshuru-lagman.webp", "tags": ["meat"], "ru": {"n": "Мошуру лагман", "d": "Тянутая лапша, отдельно соус с говядиной и древесными грибами"}, "en": {"n": "Moshuru Lagman", "d": "Noodles with a separate beef sauce featuring wood ear mushrooms"}},
+        {"id": "hauha-lagman", "cat": "lagman", "price": 35, "img": "hauha-lagman.webp", "tags": ["meat"], "ru": {"n": "Хауха лагман", "d": "Тянутая лапша, отдельно соус с говядиной и овощами, сверху жареное яйцо"}, "en": {"n": "Hauha Lagman", "d": "Noodles with a separate beef and vegetable sauce topped with a fried egg"}},
+        {"id": "guiru-lagman", "cat": "lagman", "price": 35, "img": "guiru-lagman.webp", "tags": ["meat"], "ru": {"n": "Гуйру лагман", "d": "Упругая лапша, отдельно томлёные бараньи рёбра и овощной соус"}, "en": {"n": "Guiru Lagman", "d": "Chewy noodles served separately with slow-cooked lamb ribs and vegetable sauce"}},
+        {"id": "suiru-lagman", "cat": "lagman", "price": 35, "img": "suiru-lagman.webp", "tags": ["meat"], "ru": {"n": "Суйру лагман", "d": "Упругая лапша, отдельно соус быстрой обжарки из говядины и овощей"}, "en": {"n": "Suiru Lagman", "d": "Chewy noodles with a separate quick-fried sauce of beef and shredded vegetables"}},
+        {"id": "greek", "cat": "salads", "price": 28, "img": "greek.webp", "tags": ["hit"], "ru": {"n": "Греческий салат", "d": "Огурцы, томаты, красный лук, оливки и фета с оливковым маслом и орегано"}, "en": {"n": "Greek Salad", "d": "Cucumbers, tomatoes, red onions, olives and feta with olive oil and oregano"}, "g": 250, "kcal": 292},
+        {"id": "bora-bora", "cat": "salads", "price": 34, "img": "bora-bora.webp", "tags": ["hit"], "ru": {"n": "Салат Бора-Бора", "d": "Обжаренные креветки, руккола, айсберг, черри и лимон, соусы терияки и Aroy"}, "en": {"n": "Bora Bora Salad", "d": "Pan-seared shrimp, arugula, iceberg, cherry tomatoes and lemon, teriyaki and Aroy sauces"}, "g": 200, "kcal": 290},
+        {"id": "caesar", "cat": "salads", "price": 28, "img": "caesar.webp", "tags": [], "ru": {"n": "Салат Цезарь", "d": "Ромэн, гренки и пармезан под пикантным соусом"}, "en": {"n": "Caesar Salad", "d": "Romaine, croutons and Parmesan in a rich, savory dressing"}, "g": 220, "kcal": 103},
+        {"id": "tulum", "cat": "salads", "price": 28, "img": "tulum.webp", "tags": [], "ru": {"n": "Салат Тулум", "d": "Зелень, грецкий орех, сыр Тулум, гранатовый соус"}, "en": {"n": "Tulum Salad", "d": "Greens, walnuts and Tulum cheese, pomegranate dressing"}, "g": 200, "kcal": 279},
+        {"id": "good-man", "cat": "salads", "price": 29, "img": "good-man.webp", "tags": ["meat"], "ru": {"n": "Салат Гуд Мэн", "d": "Говяжье филе, баклажаны в соусе Aroy, руккола"}, "en": {"n": "Good Man Salad", "d": "Beef fillet, crispy eggplant in Aroy sauce, arugula"}, "g": 250, "kcal": 303},
+        {"id": "olivier", "cat": "salads", "price": 28, "img": "olivier.webp", "tags": [], "ru": {"n": "Оливье", "d": "Картофель, горошек, яйцо, огурцы и мясо с майонезом"}, "en": {"n": "Olivier Salad", "d": "Potatoes, peas, egg, pickles and meat in mayonnaise"}, "g": 200, "kcal": 350},
+        {"id": "achichuk", "cat": "salads", "price": 12, "img": "achichuk.webp", "tags": ["spicy", "hit"], "ru": {"n": "Салат Ачичук", "d": "Тонко нарезанные томаты, красный лук, зелень и острый чили"}, "en": {"n": "Achichuk Salad", "d": "Paper-thin tomatoes, red onion and herbs with hot chili"}, "g": 200, "kcal": 82},
+        {"id": "bahor", "cat": "salads", "price": 12, "img": "bahor.webp", "tags": [], "ru": {"n": "Салат Бахор", "d": "Говядина, огурец, томат, яйцо и сыр под йогуртовой заправкой"}, "en": {"n": "Bahor Salad", "d": "Shredded beef, cucumber, tomato, egg and cheese in yogurt dressing"}, "g": 200, "kcal": 52},
+        {"id": "samsa", "cat": "snacks", "price": 7, "img": "samsa.webp", "tags": ["meat", "hit"], "ru": {"n": "Самса · 1 шт", "d": "Золотистая слоёная выпечка с сочной начинкой на ваш выбор"}, "en": {"n": "Samsa · 1 pc", "d": "Golden, flaky puff pastry with your choice of filling"}, "g": 210, "kcal": 180, "opts": [{"ru": "говядина", "en": "beef"}, {"ru": "курица с сыром", "en": "chicken & cheese"}]},
+        {"id": "cheburek", "cat": "snacks", "price": 17, "img": "cheburek.webp", "tags": ["meat", "hit"], "ru": {"n": "Чебуреки · 2 шт", "d": "Хрустящее обжаренное тесто с сочным мясным фаршем и луком"}, "en": {"n": "Cheburek · 2 pcs", "d": "Crispy golden pastry stuffed with juicy minced meat and onions"}, "g": 210, "kcal": 180},
+        {"id": "basmati", "cat": "sides", "price": 8, "img": "basmati.webp", "tags": [], "ru": {"n": "Рис Басмати", "d": ""}, "en": {"n": "Basmati Rice", "d": ""}, "g": 250, "kcal": 260},
+        {"id": "rice-veggies", "cat": "sides", "price": 8, "img": "rice-veggies.webp", "tags": [], "ru": {"n": "Рис с овощами", "d": ""}, "en": {"n": "Rice with Veggies", "d": ""}, "g": 250, "kcal": 190},
+        {"id": "fries", "cat": "sides", "price": 12, "img": "fries.webp", "tags": ["hit"], "ru": {"n": "Картошка фри", "d": ""}, "en": {"n": "French Fries", "d": ""}, "g": 200, "kcal": 340},
+        {"id": "kulcha", "cat": "sides", "price": 5, "img": "kulcha.webp", "tags": ["hit"], "ru": {"n": "Хлеб Кульча", "d": ""}, "en": {"n": "Kulcha Bread", "d": ""}, "g": 150, "kcal": 365},
+        {"id": "kunafa-pistachio", "cat": "desserts", "price": 25, "img": null, "tags": ["hit"], "ru": {"n": "Кунафа с фисташкой", "d": "Сан-Себастьян в фисташковом креме с хрустящей кунафой"}, "en": {"n": "Kunafa Pistachio", "d": "San Sebastián in pistachio cream with crispy golden kunafa"}},
+        {"id": "san-sebastian-classic", "cat": "desserts", "price": 25, "img": "san-sebastian-classic.webp", "tags": ["hit"], "ru": {"n": "Классический Сан-Себастьян", "d": "Карамельная корочка, нежная серединка и тёплый шоколадный соус"}, "en": {"n": "Classic San Sebastián", "d": "Caramelised crust, creamy heart, warm chocolate sauce"}},
+        {"id": "golden-mango", "cat": "desserts", "price": 25, "img": null, "tags": [], "ru": {"n": "Золотое манго", "d": "Сан-Себастьян с сочным манго и шоколадной глазурью"}, "en": {"n": "Golden Mango", "d": "San Sebastián with juicy mango and a chocolate drizzle"}},
+        {"id": "pistachio-cloud", "cat": "desserts", "price": 25, "img": null, "tags": [], "ru": {"n": "Фисташковое облако", "d": "Нежный крем-чиз под фисташковой крошкой, фисташковый крем отдельно"}, "en": {"n": "Pistachio Cloud", "d": "Silky cream cheese under pistachio crumble, pistachio cream on the side"}},
+        {"id": "royal-strawberry", "cat": "desserts", "price": 25, "img": null, "tags": [], "ru": {"n": "Королевская клубника", "d": "Свежая клубника и шоколад на сливочном Сан-Себастьяне"}, "en": {"n": "Royal Strawberry", "d": "Fresh strawberries and rich chocolate over San Sebastián"}},
+        {"id": "new-york-cheesecake", "cat": "desserts", "price": 25, "img": null, "tags": [], "ru": {"n": "Нью-Йорк чизкейк", "d": "Сливочная классика на песочной основе со свежими ягодами"}, "en": {"n": "New York Cheesecake", "d": "Velvety classic on a buttery biscuit base with fresh berries"}},
+        {"id": "san-sebastian", "cat": "desserts", "price": 25, "img": "san-sebastian.webp", "tags": [], "ru": {"n": "Сан-Себастьян с нутеллой", "d": ""}, "en": {"n": "San Sebastián with Nutella", "d": ""}, "g": 190, "kcal": 520},
+        {"id": "pistachio-cheesecake", "cat": "desserts", "price": 25, "img": "pistachio-cheesecake.webp", "tags": [], "ru": {"n": "Фисташковый чизкейк", "d": ""}, "en": {"n": "Pistachio Cheesecake", "d": ""}, "g": 190, "kcal": 520},
+        {"id": "waffles", "cat": "desserts", "price": 25, "img": "waffles.webp", "tags": [], "ru": {"n": "Бельгийские вафли", "d": ""}, "en": {"n": "Belgian Waffles", "d": ""}, "g": 400, "kcal": 600},
+        {"id": "l1", "cat": "lemonades", "price": 14, "img": "l1.webp", "tags": [], "ru": {"n": "Розовый", "d": ""}, "en": {"n": "Pink", "d": ""}},
+        {"id": "l2", "cat": "lemonades", "price": 14, "img": "l2.webp", "tags": [], "ru": {"n": "Анчан с черникой", "d": ""}, "en": {"n": "Anchan Blueberry", "d": ""}},
+        {"id": "l3", "cat": "lemonades", "price": 14, "img": "l3.webp", "tags": [], "ru": {"n": "Манго-кокос", "d": ""}, "en": {"n": "Mango Coconut", "d": ""}},
+        {"id": "l4", "cat": "lemonades", "price": 15, "img": "l4.webp", "tags": ["hit"], "ru": {"n": "Свежевыжатый апельсин", "d": ""}, "en": {"n": "Fresh Orange", "d": ""}},
+        {"id": "l5", "cat": "lemonades", "price": 25, "img": "l5.webp", "tags": [], "ru": {"n": "Ягодный лимонад", "d": ""}, "en": {"n": "Berry Lemonade", "d": ""}},
+        {"id": "l6", "cat": "lemonades", "price": 25, "img": "l6.webp", "tags": ["hit"], "ru": {"n": "Цитрусовый лимонад", "d": ""}, "en": {"n": "Citrus Lemonade", "d": ""}},
+        {"id": "tashkent-tea", "cat": "tea", "price": 17, "img": null, "tags": ["hit"], "ru": {"n": "Ташкентский чай", "d": ""}, "en": {"n": "Tashkent Tea", "d": ""}},
+        {"id": "moroccan-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Марокканский чай", "d": ""}, "en": {"n": "Moroccan Tea", "d": ""}},
+        {"id": "milk-oolong", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Молочный улун", "d": ""}, "en": {"n": "Milk Oolong", "d": ""}},
+        {"id": "ginger-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Имбирный чай", "d": ""}, "en": {"n": "Ginger Tea", "d": ""}},
+        {"id": "raspberry-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Малиновый чай", "d": ""}, "en": {"n": "Raspberry Tea", "d": ""}},
+        {"id": "kazakh-tea", "cat": "tea", "price": 17, "img": null, "tags": [], "ru": {"n": "Казахский чай", "d": ""}, "en": {"n": "Kazakh Tea", "d": ""}},
+        {"id": "green-tea", "cat": "tea", "price": 10, "img": null, "tags": [], "ru": {"n": "Зелёный чай", "d": ""}, "en": {"n": "Green Tea", "d": ""}},
+        {"id": "black-tea", "cat": "tea", "price": 12, "img": null, "tags": [], "ru": {"n": "Чёрный чай", "d": ""}, "en": {"n": "Black Tea", "d": ""}},
+        {"id": "karak", "cat": "tea", "price": 12, "img": null, "tags": [], "ru": {"n": "Карак (в чашке)", "d": ""}, "en": {"n": "Karak (in a cup)", "d": ""}},
+        {"id": "add-mint", "cat": "tea", "price": 3, "img": null, "tags": [], "ru": {"n": "К чаю: свежая мята", "d": ""}, "en": {"n": "Add-on: fresh mint", "d": ""}},
+        {"id": "add-lemon", "cat": "tea", "price": 3, "img": null, "tags": [], "ru": {"n": "К чаю: лимон", "d": ""}, "en": {"n": "Add-on: lemon", "d": ""}},
+        {"id": "add-milk", "cat": "tea", "price": 2, "img": null, "tags": [], "ru": {"n": "К чаю: концентрированное молоко", "d": ""}, "en": {"n": "Add-on: evaporated milk", "d": ""}},
+        {"id": "espresso", "cat": "coffee", "price": 10, "img": null, "tags": [], "ru": {"n": "Эспрессо", "d": ""}, "en": {"n": "Espresso", "d": ""}},
+        {"id": "espresso-long", "cat": "coffee", "price": 13, "img": null, "tags": [], "ru": {"n": "Эспрессо лонг", "d": ""}, "en": {"n": "Espresso Long", "d": ""}},
+        {"id": "americano", "cat": "coffee", "price": 12, "img": null, "tags": [], "ru": {"n": "Американо", "d": ""}, "en": {"n": "Americano", "d": ""}},
+        {"id": "cappuccino", "cat": "coffee", "price": 15, "img": null, "tags": [], "ru": {"n": "Капучино", "d": ""}, "en": {"n": "Cappuccino", "d": ""}},
+        {"id": "latte", "cat": "coffee", "price": 15, "img": null, "tags": [], "ru": {"n": "Латте", "d": ""}, "en": {"n": "Latte", "d": ""}},
+        {"id": "cold-brew", "cat": "coffee", "price": 20, "img": null, "tags": [], "ru": {"n": "Колд брю", "d": ""}, "en": {"n": "Cold Brew", "d": ""}},
+        {"id": "iced-americano", "cat": "coffee", "price": 12, "img": null, "tags": [], "ru": {"n": "Айс американо", "d": ""}, "en": {"n": "Iced Americano", "d": ""}},
+        {"id": "ice-tea", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Айс ти", "d": ""}, "en": {"n": "Ice Tea", "d": ""}},
+        {"id": "carrot-juice", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Свежевыжатый морковный сок", "d": ""}, "en": {"n": "Fresh Carrot Juice", "d": ""}},
+        {"id": "airan", "cat": "drinks", "price": 10, "img": null, "tags": [], "ru": {"n": "Айран", "d": ""}, "en": {"n": "Airan", "d": ""}},
+        {"id": "orange-juice", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Апельсиновый сок", "d": ""}, "en": {"n": "Orange Juice", "d": ""}},
+        {"id": "apple-juice", "cat": "drinks", "price": 15, "img": null, "tags": [], "ru": {"n": "Свежевыжатый яблочный сок", "d": ""}, "en": {"n": "Fresh Apple Juice", "d": ""}},
+        {"id": "cola", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Coca-Cola 245 мл", "d": ""}, "en": {"n": "Coca-Cola 245 ml", "d": ""}},
+        {"id": "pepsi", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Pepsi 245 мл", "d": ""}, "en": {"n": "Pepsi 245 ml", "d": ""}},
+        {"id": "7up", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "7UP 250 мл", "d": ""}, "en": {"n": "7UP 250 ml", "d": ""}},
+        {"id": "mirinda", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Mirinda 250 мл", "d": ""}, "en": {"n": "Mirinda 250 ml", "d": ""}},
+        {"id": "kinza", "cat": "drinks", "price": 6, "img": null, "tags": [], "ru": {"n": "Kinza 250 мл", "d": ""}, "en": {"n": "Kinza 250 ml", "d": ""}},
+        {"id": "water", "cat": "drinks", "price": 2, "img": null, "tags": [], "ru": {"n": "Вода", "d": ""}, "en": {"n": "Water", "d": ""}},
+        {"id": "sauce-nutella", "cat": "sauces", "price": 8, "img": null, "tags": [], "ru": {"n": "Соус Нутелла", "d": ""}, "en": {"n": "Nutella Sauce", "d": ""}},
+        {"id": "sauce-condensed", "cat": "sauces", "price": 8, "img": null, "tags": [], "ru": {"n": "Сгущённое молоко", "d": ""}, "en": {"n": "Condensed Milk", "d": ""}},
+        {"id": "sauce-yogurt", "cat": "sauces", "price": 3, "img": null, "tags": [], "ru": {"n": "Йогурт", "d": ""}, "en": {"n": "Yogurt", "d": ""}},
+        {"id": "sauce-chocolate", "cat": "sauces", "price": 10, "img": null, "tags": [], "ru": {"n": "Бельгийский шоколад", "d": ""}, "en": {"n": "Belgian Chocolate", "d": ""}},
+        {"id": "sauce-garlic", "cat": "sauces", "price": 2, "img": null, "tags": [], "ru": {"n": "Чесночный соус", "d": ""}, "en": {"n": "Garlic Sauce", "d": ""}},
+        {"id": "sauce-tomato", "cat": "sauces", "price": 3, "img": null, "tags": [], "ru": {"n": "Томатный соус", "d": ""}, "en": {"n": "Tomato Sauce", "d": ""}}
     ];
+
+    // Корзина хранит id блюда, а для блюд с выбором "id|номер варианта"
+    function cartItem(cartKey) {
+        const [id, opt] = cartKey.split('|');
+        const item = menuItems.find(i => i.id === id);
+        const name = lang => item[lang].n + (opt !== undefined ? ` (${item.opts[opt][lang]})` : '');
+        return { item, price: item.price, name };
+    }
+    function countOf(id) {
+        return Object.keys(cart).filter(k => k.split('|')[0] === id).reduce((n, k) => n + cart[k], 0);
+    }
 
     let cart = {};
 
@@ -677,7 +736,7 @@
             const photoUrl = u.photo_url;
 
             document.getElementById('user-avatar').src = photoUrl ||
-                `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=49b4c0&color=fff&bold=true&size=200`;
+                `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=6A1B29&color=fff&bold=true&size=200`;
             document.getElementById('cust-name').value = userName;
             isUserLoggedIn = true;
 
@@ -699,7 +758,7 @@
             userId = '';
             const avatarEl = document.getElementById('user-avatar');
             if (avatarEl) avatarEl.src =
-                'https://ui-avatars.com/api/?name=G&background=c8dde3&color=1a4a56&bold=true&size=200';
+                'https://ui-avatars.com/api/?name=G&background=EBE3DA&color=6A1B29&bold=true&size=200';
             const nameEl0 = document.getElementById('user-display-name');
             if (nameEl0) nameEl0.innerText = userName;
             isUserLoggedIn = false;
@@ -793,27 +852,32 @@
             const noItemsText = currentLang === 'ru' ? 'В этой категории пока нет таких блюд' : 'No items match this filter in this category';
             menuHtml += `<div class="no-items">${noItemsText}</div>`;
         } else {
+            const noPhotos = items.every(i => !i.img);
+            menuHtml += `<div class="cat-title">${categories[activeCat][currentLang]}</div>`;
             items.forEach(item => {
                 const d = item[currentLang];
-                const inCart = cart[item.id] > 0;
-                const imgPath = `images/${item.id}.jpg`;
-
+                const n = countOf(item.id);
+                const btn = `<button class="add-btn ${n ? 'in-cart' : ''}" data-id="${item.id}" onclick="addItem('${item.id}')">${n || '+'}</button>`;
+                const price = `<div class="price">${item.price}<span class="price-sar"> SAR</span></div>`;
+                if (noPhotos) {
+                    menuHtml += `<div class="menu-row"><div class="item-name">${d.n}</div>${price}${btn}</div>`;
+                    return;
+                }
+                const meta = [item.g && `${item.g} ${currentLang === 'ru' ? 'г' : 'g'}`, item.kcal && `${item.kcal} ${currentLang === 'ru' ? 'ккал' : 'kcal'}`].filter(Boolean).join(' · ');
+                const studio = item.cat === 'lemonades' || item.id === 'san-sebastian-classic';
+                const pic = item.img
+                    ? `<div class="item-img-wrap ${studio ? '' : 'cut'}"><img src="assets/dishes/${item.img}" class="item-img" alt="" loading="lazy"></div>`
+                    : `<div class="item-img-wrap empty"><img src="assets/ornament.webp" alt=""></div>`;
                 menuHtml += `
                     <div class="menu-item">
-                        <div class="item-img-wrap">
-                            <img src="${imgPath}" class="item-img">
-                        </div>
+                        ${pic}
                         <div class="item-body">
                             <div>
                                 <div class="item-name">${d.n}</div>
-                                ${d.d ? `<div class="item-desc">${d.d}</div>` : '<div class="item-desc"></div>'}
+                                ${d.d ? `<div class="item-desc">${d.d}</div>` : ''}
+                                ${meta ? `<div class="item-meta">${meta}</div>` : ''}
                             </div>
-                            <div class="price-row">
-                                <div class="price">${item.price}<span class="price-sar"> SAR</span></div>
-                                <button class="add-btn ${inCart ? 'in-cart' : ''}" onclick="modifyCart('${item.id}', 1)">
-                                    ${inCart ? cart[item.id] : '+'}
-                                </button>
-                            </div>
+                            <div class="price-row">${price}${btn}</div>
                         </div>
                     </div>`;
             });
@@ -875,24 +939,42 @@
         updateCartUI();
     }
 
+    let optItem = null;
+    function addItem(id) {
+        const item = menuItems.find(i => i.id === id);
+        if (!item.opts) return modifyCart(id, 1);
+        optItem = item;
+        renderOptions();
+        document.getElementById('opt-overlay').classList.add('open');
+    }
+    function closeOptions() {
+        optItem = null;
+        document.getElementById('opt-overlay').classList.remove('open');
+    }
+    function renderOptions() {
+        document.getElementById('opt-title').innerText = optItem[currentLang].n;
+        document.getElementById('opt-done').innerText = currentLang === 'ru' ? 'ГОТОВО' : 'DONE';
+        document.getElementById('opt-list').innerHTML = optItem.opts.map((o, i) => {
+            const k = `${optItem.id}|${i}`;
+            return `<div class="opt-row"><span>${o[currentLang]}</span><div class="cart-controls">
+                <button class="qty-btn" onclick="modifyCart('${k}', -1)">−</button>
+                <div class="qty-num">${cart[k] || 0}</div>
+                <button class="qty-btn" onclick="modifyCart('${k}', 1)">+</button></div></div>`;
+        }).join('');
+    }
+
     function modifyCart(id, delta) {
         if (!cart[id]) cart[id] = 0;
         cart[id] += delta;
         if (cart[id] <= 0) delete cart[id];
         updateCartUI();
         
-        const buttons = document.querySelectorAll('.add-btn');
-        let items = menuItems.filter(i => i.cat === activeCat);
-        if (activeTag !== 'all') {
-            items = items.filter(i => i.tags && i.tags.includes(activeTag));
-        }
-        items.forEach((item, idx) => {
-            if (buttons[idx]) {
-                const inCart = cart[item.id] > 0;
-                buttons[idx].classList.toggle('in-cart', inCart);
-                buttons[idx].innerText = inCart ? cart[item.id] : '+';
-            }
+        document.querySelectorAll('.add-btn[data-id]').forEach(b => {
+            const n = countOf(b.dataset.id);
+            b.classList.toggle('in-cart', n > 0);
+            b.innerText = n || '+';
         });
+        if (optItem) renderOptions();
 
         if (document.getElementById('checkout-page').style.display === 'block') renderCheckoutItems();
     }
@@ -901,7 +983,7 @@
         let totalItems = 0, subtotalPrice = 0;
         for (let id in cart) {
             totalItems += cart[id];
-            subtotalPrice += menuItems.find(i => i.id === id).price * cart[id];
+            subtotalPrice += cartItem(id).price * cart[id];
         }
         
         let bonusDiscount = 0;
@@ -1016,11 +1098,11 @@
         
         let html = '';
         for (let id in cart) {
-            const item = menuItems.find(i => i.id === id);
+            const item = cartItem(id);
             html += `
                 <div class="cart-item">
                     <div>
-                        <div class="cart-item-name">${item[currentLang].n}</div>
+                        <div class="cart-item-name">${item.name(currentLang)}</div>
                         <div class="cart-item-price">${item.price} SAR × ${cart[id]} = ${item.price * cart[id]} SAR</div>
                     </div>
                     <div class="cart-controls">
@@ -1068,9 +1150,9 @@
         let orderDetails = [];
         let subtotal = 0;
         for (let id in cart) {
-            const item = menuItems.find(i => i.id === id);
+            const item = cartItem(id);
             orderDetails.push({
-                name: item[currentLang].n,
+                name: item.name('ru'),
                 qty: cart[id],
                 price: item.price
             });
@@ -1087,9 +1169,13 @@
         const deliveryFee = orderType === 'delivery' ? DELIVERY_FEE : 0;
         let total = subtotal + deliveryFee - bonusDiscount;
 
-        // cart по id — бот читает русские названия через MENU_NAMES_RU
+        // Ключ — готовое русское название: бот выводит его в группу как есть,
+        // поэтому при смене меню bot.py править не нужно
         const cartByIds = {};
-        for (let id in cart) { cartByIds[id] = cart[id]; }
+        for (let id in cart) {
+            const c = cartItem(id);
+            cartByIds[c.item.key || c.name('ru')] = cart[id];
+        }
 
         const dataToSend = {
             order_type:    orderType,
@@ -1112,41 +1198,53 @@
 
         const tg = window.Telegram?.WebApp;
 
-        // Отправляем через fetch на сервер (работает с любым типом кнопки)
         const btn = document.getElementById('btn-submit-order-page');
-        if (btn) { btn.disabled = true; btn.innerText = currentLang === 'ru' ? 'Отправляем...' : 'Sending...'; }
+        const btnLabel = document.getElementById('lbl-confirm');
+        const ru = currentLang === 'ru';
+        btn.disabled = true;
+        btnLabel.innerText = ru ? 'Отправляем...' : 'Sending...';
+
+        const inTelegram  = !!tg && !!tg.platform && tg.platform !== 'unknown';
+        const canSendData = inTelegram && !tg.initDataUnsafe?.query_id;
+        const viaTelegram = () => {
+            // Лимит Telegram — 4096 байт: для очень большого заказа убираем дубль списка
+            let body = JSON.stringify(dataToSend);
+            if (new Blob([body]).size > 4000) body = JSON.stringify({ ...dataToSend, items: [] });
+            tg.sendData(body);
+            tg.close();
+        };
 
         try {
-            const res = await fetch(SERVER_URL + '/api/order', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(dataToSend)
-            });
-            if (res.ok) {
-                if (tg) tg.close();
-            } else {
-                // Fallback — пробуем sendData
-                if (tg && tg.sendData) {
-                    tg.sendData(JSON.stringify(dataToSend));
-                    tg.close();
-                } else {
-                    alert(currentLang === 'ru' ? 'Ошибка отправки. Попробуйте ещё раз.' : 'Send error. Please try again.');
-                    if (btn) { btn.disabled = false; btn.innerText = currentLang === 'ru' ? 'ПОДТВЕРДИТЬ ЗАКАЗ' : 'CONFIRM ORDER'; }
-                }
-            }
-        } catch(e) {
-            // Сеть недоступна — пробуем sendData
-            if (tg && tg.sendData) {
-                tg.sendData(JSON.stringify(dataToSend));
-                tg.close();
-            } else {
-                alert(currentLang === 'ru' ? 'Ошибка сети. Попробуйте ещё раз.' : 'Network error. Please try again.');
-                if (btn) { btn.disabled = false; btn.innerText = currentLang === 'ru' ? 'ПОДТВЕРДИТЬ ЗАКАЗ' : 'CONFIRM ORDER'; }
-            }
+            // Открыто кнопкой «Открыть меню» под чатом — заказ уходит прямо через Telegram
+            if (canSendData && !tg.initData) { viaTelegram(); return; }
+
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 15000);
+            let ok = false;
+            try {
+                const res = await fetch(SERVER_URL + '/api/order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataToSend),
+                    signal: ctrl.signal
+                });
+                ok = res.ok;
+            } catch (e) { console.log('Order server unavailable'); }
+            clearTimeout(timer);
+
+            if (ok) { if (inTelegram) tg.close(); return; }
+            if (canSendData) { viaTelegram(); return; }
+            throw new Error('not sent');
+        } catch (e) {
+            alert(ru ? 'Заказ не отправлен. Попробуйте ещё раз или позвоните: +966 55 285 3176'
+                     : 'Your order was not sent. Please try again or call +966 55 285 3176');
+            btn.disabled = false;
+            btnLabel.innerText = ru ? 'ПОДТВЕРДИТЬ ЗАКАЗ' : 'CONFIRM ORDER';
         }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('btn-lang').innerText = currentLang === 'ru' ? 'EN' : 'RU';
         renderApp();
 
         const tg = window.Telegram?.WebApp;
