@@ -1,4 +1,6 @@
 import asyncio
+import hashlib
+import hmac
 import html
 import os
 import logging
@@ -8,6 +10,7 @@ from datetime import datetime, timedelta
 from aiohttp import web
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import CommandStart, Command
+from aiogram.utils.web_app import safe_parse_webapp_init_data
 from aiogram.types import WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
 
 # ─── НАСТРОЙКИ ────────────────────────────────────────────────────────────────
@@ -21,6 +24,21 @@ RESTAURANT_ADDRESS    = "📍 As Safiyyah Museum and Park, 4th floor"
 API_PORT        = 8080          # порт API-сервера
 CASHBACK_PCT    = 0.05          # 5% кэшбэк с каждого заказа
 # ──────────────────────────────────────────────────────────────────────────────
+
+def profile_key(user_id: int) -> str:
+    """Подписанный ключ клиента: меню открывает по нему только его кабинет."""
+    secret = hashlib.sha256(b"yurt-profile:" + TOKEN.encode()).digest()
+    return f"{user_id}.{hmac.new(secret, str(user_id).encode(), hashlib.sha256).hexdigest()[:32]}"
+
+def check_profile_key(key: str):
+    try:
+        user_id = int(key.split(".")[0])
+    except ValueError:
+        return None
+    return user_id if hmac.compare_digest(profile_key(user_id).encode(), key.encode()) else None
+
+def money(v: float) -> str:
+    return f"{v:.2f}".rstrip("0").rstrip(".")
 
 bot = Bot(token=TOKEN)
 dp  = Dispatcher()
@@ -89,6 +107,10 @@ def init_db():
             last_seen     TEXT
         )
     """)
+    have = {row[1] for row in c.execute("PRAGMA table_info(orders)")}
+    for col, decl in (("bonus_spent", "REAL DEFAULT 0"), ("earned", "REAL DEFAULT 0"), ("credited", "INTEGER DEFAULT 1")):
+        if col not in have:
+            c.execute(f"ALTER TABLE orders ADD COLUMN {col} {decl}")
     conn.commit()
     conn.close()
     logging.info("БД инициализирована.")
@@ -109,30 +131,60 @@ def upsert_user(telegram_id: int, username: str, full_name: str):
     conn.commit()
     conn.close()
 
-def add_points_and_order(telegram_id: int, total_price: float, fulfillment_type: str, items_json: str,
-                          username: str, full_name: str):
-    """Сохраняем заказ + начисляем кэшбэк."""
-    # за садаку кэшбэк не начисляем
-    earned = 0 if fulfillment_type == 'sadaqa' else round(total_price * CASHBACK_PCT, 2)
-    now    = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    conn   = get_conn()
-    c      = conn.cursor()
-    # Сохраняем заказ
-    c.execute("""
-        INSERT INTO orders (user_id, username, full_name, timestamp, total_price, fulfillment_type, items_json)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-    """, (telegram_id, username, full_name, now, total_price, fulfillment_type, items_json))
-    # Обновляем пользователя
-    c.execute("""
-        INSERT INTO users (telegram_id, username, full_name, points, orders_count, first_seen, last_seen)
-        VALUES (?, ?, ?, ?, 1, ?, ?)
-        ON CONFLICT(telegram_id) DO UPDATE SET
-            username     = excluded.username,
-            full_name    = excluded.full_name,
-            points       = points + ?,
-            orders_count = orders_count + 1,
-            last_seen    = excluded.last_seen
-    """, (telegram_id, username, full_name, earned, now, now, earned))
+def create_order(telegram_id: int, subtotal: float, delivery: float, bonus_wanted: float, sadaqa_sum: float,
+                 fulfillment_type: str, items_json: str, username: str, full_name: str):
+    """Сохраняет заказ и списывает бонусы (не больше реального баланса).
+    Кэшбэк начисляется позже, когда заказ передан курьеру или готов к выдаче."""
+    upsert_user(telegram_id, username, full_name)
+    now  = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    conn = get_conn()
+    conn.isolation_level = None
+    c = conn.cursor()
+    try:
+        c.execute("BEGIN IMMEDIATE")
+        balance = c.execute("SELECT points FROM users WHERE telegram_id = ?", (telegram_id,)).fetchone()[0]
+        food    = max(0.0, subtotal - sadaqa_sum)          # садаку бонусами не оплачиваем
+        spent   = round(max(0.0, min(bonus_wanted, balance, food)), 2)
+        total   = round(subtotal + delivery - spent, 2)
+        earned  = round(max(0.0, total - sadaqa_sum) * CASHBACK_PCT, 2)
+        c.execute("""
+            INSERT INTO orders (user_id, username, full_name, timestamp, total_price, fulfillment_type, items_json,
+                                bonus_spent, earned, credited)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+        """, (telegram_id, username, full_name, now, total, fulfillment_type, items_json, spent, earned))
+        order_id = c.lastrowid
+        c.execute("UPDATE users SET points = ROUND(points - ?, 2), orders_count = orders_count + 1 WHERE telegram_id = ?",
+                  (spent, telegram_id))
+        c.execute("COMMIT")
+    except Exception:
+        if conn.in_transaction:
+            c.execute("ROLLBACK")
+        raise
+    finally:
+        conn.close()
+    return order_id, total, spent, earned
+
+def drop_order(order_id: int):
+    """Заказ не дошёл до группы: удаляем его и возвращаем бонусы."""
+    conn = get_conn()
+    c = conn.cursor()
+    row = c.execute("SELECT user_id, bonus_spent FROM orders WHERE id = ?", (order_id,)).fetchone()
+    if row:
+        c.execute("DELETE FROM orders WHERE id = ?", (order_id,))
+        c.execute("UPDATE users SET points = ROUND(points + ?, 2), orders_count = orders_count - 1 WHERE telegram_id = ?",
+                  (row[1], row[0]))
+    conn.commit()
+    conn.close()
+
+def credit_order(order_id: int) -> float:
+    """Начисляет кэшбэк за выполненный заказ, один раз. Возвращает сумму."""
+    conn = get_conn()
+    c = conn.cursor()
+    c.execute("UPDATE orders SET credited = 1 WHERE id = ? AND credited = 0", (order_id,))
+    earned = 0.0
+    if c.rowcount:
+        user_id, earned = c.execute("SELECT user_id, earned FROM orders WHERE id = ?", (order_id,)).fetchone()
+        c.execute("UPDATE users SET points = ROUND(points + ?, 2) WHERE telegram_id = ?", (earned, user_id))
     conn.commit()
     conn.close()
     return earned
@@ -149,22 +201,53 @@ def get_user_data(telegram_id: int):
     return {"points": 0, "orders_count": 0, "full_name": "", "username": ""}
 
 # ─── REST API (aiohttp) ────────────────────────────────────────────────────────
-async def api_get_user(request: web.Request):
-    """GET /api/user/{telegram_id}  — данные профиля"""
-    try:
-        tg_id = int(request.match_info['telegram_id'])
-    except (KeyError, ValueError):
-        return web.json_response({"error": "bad id"}, status=400)
+def identify(request: web.Request):
+    """Кто открыл меню: по подписи Telegram или по ключу из кнопки. -> (id, пользователь Telegram | None)"""
+    kind, _, value = request.headers.get("Authorization", "").partition(" ")
+    if kind == "tma":
+        try:
+            data = safe_parse_webapp_init_data(TOKEN, value)
+        except ValueError:
+            return None, None
+        return (data.user.id, data.user) if data.user else (None, None)
+    if kind == "key":
+        return check_profile_key(value), None
+    return None, None
 
-    data = get_user_data(tg_id)
-    return web.json_response(data)
+async def api_me(request: web.Request):
+    """GET /api/me — имя и бонусы того, кто открыл меню"""
+    tg_id, tg_user = identify(request)
+    if not tg_id:
+        return web.json_response({"error": "unauthorized"}, status=401)
+    d = get_user_data(tg_id)
+    name = d["full_name"] or (tg_user.first_name if tg_user else "")
+    return web.json_response({"id": tg_id, "name": name, "points": d["points"], "orders_count": d["orders_count"]})
+
+async def api_order(request: web.Request):
+    """POST /api/order — заказ, если меню открыто не кнопкой под чатом"""
+    tg_id, u = identify(request)
+    if not tg_id or u is None:
+        return web.json_response({"error": "unauthorized"}, status=401)
+    try:
+        data = await request.json()
+        user = types.User(id=u.id, is_bot=False, first_name=u.first_name, last_name=u.last_name, username=u.username)
+        async def answer(text, **kw):
+            try:
+                await bot.send_message(u.id, text, **kw)
+            except Exception as e:      # клиент мог не запускать бота, заказ при этом принят
+                logging.error(f"Не удалось написать клиенту: {e}")
+        await process_order(data, user, answer)
+    except Exception as e:
+        logging.error(f"Ошибка заказа через API: {e}", exc_info=True)
+        return web.json_response({"error": "failed"}, status=500)
+    return web.json_response({"ok": True})
 
 async def api_health(request: web.Request):
     """GET /api/health  — проверка что сервер живой"""
     return web.json_response({"status": "ok", "time": datetime.now().isoformat()})
 
 def make_api_app():
-    app = web.Application()
+    app = web.Application(client_max_size=64 * 1024)
     # CORS — разрешаем запросы с GitHub Pages
     @web.middleware
     async def cors_middleware(request, handler):
@@ -177,12 +260,14 @@ def make_api_app():
                 resp = ex
         resp.headers['Access-Control-Allow-Origin']  = '*'
         resp.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
-        resp.headers['Access-Control-Allow-Headers'] = 'Content-Type, Accept'
+        resp.headers['Access-Control-Allow-Headers'] = 'Content-Type, Accept, Authorization'
         return resp
     app.middlewares.append(cors_middleware)
     app.router.add_get('/api/health',              api_health)
-    app.router.add_get('/api/user/{telegram_id}',  api_get_user)
-    app.router.add_options('/api/user/{telegram_id}', lambda r: web.Response(status=200))
+    app.router.add_get('/api/me',     api_me)
+    app.router.add_post('/api/order', api_order)
+    app.router.add_options('/api/me',    lambda r: web.Response(status=200))
+    app.router.add_options('/api/order', lambda r: web.Response(status=200))
     app.router.add_options('/api/health',             lambda r: web.Response(status=200))
     return app
 
@@ -206,7 +291,7 @@ async def start_cmd(message: types.Message):
 @dp.callback_query(F.data.startswith("lang_"))
 async def process_language(callback: types.CallbackQuery):
     lang_code = callback.data.split("_")[1]
-    url = f"{BASE_WEBAPP_URL}?lang={lang_code}&v=82"
+    url = f"{BASE_WEBAPP_URL}?lang={lang_code}&v=83&u={profile_key(callback.from_user.id)}"
 
     btn_text = "🍽 Open Menu" if lang_code == 'en' else "🍽 Открыть меню"
     keyboard = ReplyKeyboardMarkup(
@@ -224,13 +309,13 @@ async def process_language(callback: types.CallbackQuery):
 @dp.message(F.web_app_data)
 async def handle_webapp_data(message: types.Message):
     try:
-        raw = message.web_app_data.data
-        if isinstance(raw, bytes):
-            raw = raw.decode('utf-8')
-        data = json.loads(raw)
+        await process_order(json.loads(message.web_app_data.data), message.from_user, message.answer)
+    except Exception as e:
+        logging.error(f"Ошибка обработки заказа: {e}", exc_info=True)
+        await message.answer("Произошла ошибка. Пожалуйста, попробуйте снова.\nSomething went wrong. Please try again.")
 
+async def process_order(data: dict, tg_user: types.User, answer):
         # ── Клиент ──────────────────────────────────────────────────────────
-        tg_user      = message.from_user
         tg_id        = tg_user.id
         full_name    = tg_user.full_name
         username_str = f"@{tg_user.username}" if tg_user.username else "—"
@@ -243,10 +328,12 @@ async def handle_webapp_data(message: types.Message):
         customer_phone = html.escape(customer_phone)
         customer_addr  = data.get('location')      or data.get('address', '—')
         customer_time  = data.get('pickup_time')   or data.get('time',   'Как можно скорее')
+        customer_time  = html.escape(str(customer_time))
         customer_comment = html.escape((data.get('comment') or '').strip())
         fulfillment    = data.get('order_type') or data.get('fulfillment', 'delivery')
+        if fulfillment not in ('delivery', 'pickup', 'sadaqa'): fulfillment = 'delivery'
         payment        = data.get('payment', 'cash')
-        user_lang      = data.get('lang', 'ru')
+        user_lang      = 'en' if data.get('lang') == 'en' else 'ru'
 
         subtotal_raw   = data.get('subtotal', 0)
         bonus_spent    = data.get('bonus_spent', 0)
@@ -273,12 +360,15 @@ async def handle_webapp_data(message: types.Message):
             for item in items_list:
                 display_cart[item.get('name','Блюдо')] = item.get('qty', 1)
 
-        # ── Сохраняем в БД + начисляем баллы ───────────────────────────────
+        # ── Сохраняем в БД + списываем бонусы ───────────────────────────────
         items_for_db = cart_by_id if cart_by_id else {i.get('name',''): i.get('qty',1) for i in items_list}
-        earned_points = add_points_and_order(
-            tg_id, total_val, fulfillment,
-            json.dumps(items_for_db, ensure_ascii=False),
-            tg_user.username or "", full_name
+        try:    bonus_wanted = float(bonus_spent or 0)
+        except (TypeError, ValueError): bonus_wanted = 0.0
+        sadaqa_sum = sum(float(i.get('price', 0)) * int(i.get('qty', 1)) for i in items_list
+                         if str(i.get('name', '')).startswith('Садака'))
+        order_id, total_val, bonus_spent, earned_points = create_order(
+            tg_id, subtotal_val, delivery_val, bonus_wanted, sadaqa_sum, fulfillment,
+            json.dumps(items_for_db, ensure_ascii=False), tg_user.username or "", full_name
         )
 
         # ── Формируем сообщение в группу ───────────────────────────────────
@@ -301,7 +391,7 @@ async def handle_webapp_data(message: types.Message):
             fulf_label = "🛵 ДОСТАВКА"
 
         comment_block = f"💬 <b>Комментарий:</b> <u>{customer_comment}</u>\n\n" if customer_comment else ""
-        bonus_block    = f"🎁 <b>Списано бонусов:</b> {bonus_spent} SAR\n" if bonus_spent else ""
+        bonus_block    = f"🎁 <b>Списано бонусов:</b> −{money(bonus_spent)} SAR\n" if bonus_spent else ""
         delivery_block = f"🛵 <b>Доставка:</b> {delivery_val:.0f} SAR\n" if delivery_val > 0 else ""
 
         kitchen_block = "" if fulfillment == 'sadaqa' else f"👨‍🍳 <b>Время готовки:</b> <b>{prep_time} мин</b>\n{load_warn}\n"
@@ -320,27 +410,31 @@ async def handle_webapp_data(message: types.Message):
             f"💰 Блюда: {subtotal_val:.0f} SAR\n"
             f"{delivery_block}"
             f"{bonus_block}"
-            f"💰 <b>ИТОГО К ОПЛАТЕ: {total_val:.0f} SAR</b>\n"
-            f"⭐ Начислено бонусов клиенту: <b>+{earned_points} SAR</b>"
+            f"💰 <b>ИТОГО К ОПЛАТЕ: {money(total_val)} SAR</b>\n"
+            + (f"⭐ Бонусы клиенту после выполнения: <b>+{money(earned_points)} SAR</b>" if earned_points else "")
         )
 
         btns = [[InlineKeyboardButton(
             text="👨‍🍳 Принять в работу",
-            callback_data=f"status_accept_{tg_id}_{user_lang}_{fulfillment}"
+            callback_data=f"status_accept_{tg_id}_{user_lang}_{fulfillment}_{order_id}"
         )]]
         if fulfillment == 'delivery' and customer_addr and "http" in customer_addr:
             btns.insert(0, [InlineKeyboardButton(text="📍 Маршрут в картах", url=customer_addr)])
 
-        await bot.send_message(
-            chat_id=ORDERS_GROUP_ID, text=report,
-            parse_mode="HTML",
-            reply_markup=InlineKeyboardMarkup(inline_keyboard=btns)
-        )
+        try:
+            await bot.send_message(
+                chat_id=ORDERS_GROUP_ID, text=report,
+                parse_mode="HTML",
+                reply_markup=InlineKeyboardMarkup(inline_keyboard=btns)
+            )
+        except Exception:
+            drop_order(order_id)
+            raise
 
         # ── Садака: своё подтверждение ──────────────────────────────────────
         if fulfillment == 'sadaqa':
             en = user_lang == 'en'
-            await message.answer(
+            await answer(
                 f"🤲 <b>Thank you, {customer_name}!</b>\n\nYour sadaqa request ({total_val:.0f} SAR) has been received. Our team will contact you with the details."
                 if en else
                 f"🤲 <b>Спасибо, {customer_name}!</b>\n\nВаша заявка на садаку ({total_val:.0f} SAR) принята. Наш сотрудник свяжется с вами и уточнит детали.",
@@ -351,12 +445,14 @@ async def handle_webapp_data(message: types.Message):
             return
 
         # ── Подтверждение клиенту ───────────────────────────────────────────
+        en_bonus = f"🎁 Bonus points used: <b>{money(bonus_spent)} SAR</b>\n" if bonus_spent else ""
+        ru_bonus = f"🎁 Списано бонусов: <b>{money(bonus_spent)} SAR</b>\n" if bonus_spent else ""
         if user_lang == 'en':
             ok_text = (
                 f"✨ <b>Thank you, {customer_name}!</b>\n\n"
                 f"Your order has been placed and sent to the kitchen.\n"
                 f"Type: <b>{fulfillment.upper()}</b> · Time: <b>{customer_time}</b>\n\n"
-                f"⭐ You earned <b>{earned_points} SAR</b> in bonus points!"
+                f"{en_bonus}⭐ You will earn <b>{money(earned_points)} SAR</b> in bonus points once the order is completed."
             )
             sup_btn = "💬 Contact Support"
         else:
@@ -364,20 +460,17 @@ async def handle_webapp_data(message: types.Message):
                 f"✨ <b>Спасибо, {customer_name}!</b>\n\n"
                 f"Заказ оформлен и передан на кухню.\n"
                 f"Тип: <b>{fulf_label}</b> · Время: <b>{customer_time}</b>\n\n"
-                f"⭐ Вам начислено <b>{earned_points} SAR</b> бонусных баллов!"
+                f"{ru_bonus}⭐ После выполнения заказа вам начислится <b>{money(earned_points)} SAR</b> бонусов."
             )
             sup_btn = "💬 Связаться с поддержкой"
 
-        await message.answer(
+        await answer(
             ok_text, parse_mode="HTML",
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
                 InlineKeyboardButton(text=sup_btn, url=MANAGER_SUPPORT_URL)
             ]])
         )
 
-    except Exception as e:
-        logging.error(f"Ошибка обработки заказа: {e}", exc_info=True)
-        await message.answer("Произошла ошибка. Пожалуйста, попробуйте снова.")
 
 @dp.callback_query(F.data.startswith("status_"))
 async def handle_status(callback: types.CallbackQuery):
@@ -386,6 +479,7 @@ async def handle_status(callback: types.CallbackQuery):
     client_id   = parts[2]
     user_lang   = parts[3] if len(parts) > 3 else 'ru'
     fulfillment = parts[4] if len(parts) > 4 else 'delivery'
+    order_id    = int(parts[5]) if len(parts) > 5 else None
     manager     = html.escape(callback.from_user.first_name)
     cur_text    = html.escape(callback.message.text or "")
 
@@ -401,6 +495,13 @@ async def handle_status(callback: types.CallbackQuery):
         text="⭐ Review us on Google" if user_lang == 'en' else "⭐ Оставить отзыв в Google",
         url=GOOGLE_REVIEW_URL)]
     client_kb = None
+    oid = f"_{order_id}" if order_id else ""
+    credit_line = ""
+    if action in ("delivery", "ready") and order_id:
+        earned = credit_order(order_id)
+        if earned:
+            credit_line = (f"\n\n⭐ You earned <b>{money(earned)} SAR</b> in bonus points!" if user_lang == 'en'
+                           else f"\n\n⭐ Вам начислено <b>{money(earned)} SAR</b> бонусов!")
 
     if action == "accept" and fulfillment == 'sadaqa':
         await callback.message.edit_text(f"{cur_text}\n\n🤲 <b>Принял заявку: {manager}</b>", parse_mode="HTML", reply_markup=None)
@@ -414,10 +515,10 @@ async def handle_status(callback: types.CallbackQuery):
         new_text = f"{cur_text}\n\n👨‍🍳 <b>Принял в работу: {manager}</b>"
         if fulfillment == 'pickup':
             nxt_txt  = "🛍️ Готов к выдаче"
-            nxt_cb   = f"status_ready_{client_id}_{user_lang}_{fulfillment}"
+            nxt_cb   = f"status_ready_{client_id}_{user_lang}_{fulfillment}{oid}"
         else:
             nxt_txt  = "🛵 Передать курьеру"
-            nxt_cb   = f"status_delivery_{client_id}_{user_lang}_{fulfillment}"
+            nxt_cb   = f"status_delivery_{client_id}_{user_lang}_{fulfillment}{oid}"
 
         btns = [[InlineKeyboardButton(text=nxt_txt, callback_data=nxt_cb)]]
         if maps_btn: btns.insert(0, [maps_btn])
@@ -439,6 +540,7 @@ async def handle_status(callback: types.CallbackQuery):
             if user_lang == 'en' else
             "🛵 <b>Ваш заказ уже в пути!</b>\nКурьер направляется по вашему адресу!"
         )
+        client_msg += credit_line
         client_kb = InlineKeyboardMarkup(inline_keyboard=[review_btn])
 
     elif action == "ready":
@@ -451,7 +553,7 @@ async def handle_status(callback: types.CallbackQuery):
             f"🛍️ <b>Ваш заказ готов к выдаче!</b>\n\n{RESTAURANT_ADDRESS}"
         )
         try:
-            await bot.send_message(int(client_id), client_msg, parse_mode="HTML",
+            await bot.send_message(int(client_id), client_msg + credit_line, parse_mode="HTML",
                 reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
                     InlineKeyboardButton(text=map_btn_txt, url=RESTAURANT_MAPS_URL)
                 ], review_btn]))

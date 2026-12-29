@@ -500,7 +500,7 @@
     let isUserLoggedIn = false;
 
     // ── ВСТАВЬ СВОЙ IP СЕРВЕРА (без слеша в конце) ──
-    const SERVER_URL = "https://165-245-209-9.nip.io";
+    const SERVER_URL = "https://138-68-183-6.nip.io";
     let activeCat = 'main';
     let activeTag = 'all';
     let orderType = 'delivery';
@@ -669,6 +669,16 @@
         const keys = Object.keys(cart);
         return keys.length > 0 && keys.every(k => cartItem(k).item.cat === 'sadaqa');
     }
+    // Сколько бонусов можно списать: не больше баланса и не больше суммы блюд (садака не оплачивается)
+    function availableBonus() {
+        const food = Object.keys(cart).reduce((n, k) => {
+            const c = cartItem(k);
+            return n + (c.item.cat === 'sadaqa' ? 0 : c.price * cart[k]);
+        }, 0);
+        const box = document.getElementById('use-bonus-checkbox');
+        return isUserLoggedIn && box && box.checked ? Math.min(userPoints, food) : 0;
+    }
+    const money = v => String(Math.round(v * 100) / 100);
     function updateSadaqaFields() {
         const only = isSadaqaOnly();
         document.querySelector('.order-type-tabs').style.display = only ? 'none' : 'flex';
@@ -741,64 +751,59 @@
         }
     }
 
-    // РЕАЛЬНАЯ АВТОРИЗАЦИЯ
-    function initTelegramUser() {
-        const tg = window.Telegram?.WebApp;
-        const u = tg?.initDataUnsafe?.user;
-
-        if (u) {
-            // ✅ Реальный пользователь Telegram — авторизация автоматическая
-            userId   = String(u.id);
-            userName = u.first_name || "User";
-            const photoUrl = u.photo_url;
-
-            document.getElementById('user-avatar').src = photoUrl ||
-                `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=6A1B29&color=fff&bold=true&size=200`;
-            document.getElementById('cust-name').value = userName;
-            isUserLoggedIn = true;
-
-            // Показываем dashboard немедленно — не ждём сервер
-            // (баллы обновятся как только придёт ответ)
-            document.getElementById('profile-login-view').style.display  = 'none';
-            document.getElementById('profile-dashboard-view').style.display = 'block';
-            document.getElementById('header-points-display').style.visibility = 'visible';
-            document.getElementById('user-display-name').innerText = userName;
-            document.getElementById('user-tg-id').innerText = userId;
-
-            const nameElNow = document.getElementById('user-display-name');
-            if (nameElNow) nameElNow.innerText = userName;
-
-            // Потом загружаем баллы с сервера
-            fetchUserData(userId);
-        } else {
-            userName = currentLang === 'ru' ? 'Гость' : 'Guest';
-            userId = '';
-            const avatarEl = document.getElementById('user-avatar');
-            if (avatarEl) avatarEl.src =
-                'https://ui-avatars.com/api/?name=G&background=EBE3DA&color=6A1B29&bold=true&size=200';
-            const nameEl0 = document.getElementById('user-display-name');
-            if (nameEl0) nameEl0.innerText = userName;
-            isUserLoggedIn = false;
-            updateProfileUI();
-        }
+    // Кто открыл меню: подпись Telegram либо ключ, который бот добавляет в кнопку «Открыть меню»
+    function authHeader() {
+        const initData = window.Telegram?.WebApp?.initData;
+        if (initData) return 'tma ' + initData;
+        const key = new URLSearchParams(location.search).get('u');
+        return key ? 'key ' + key : null;
     }
 
-    async function fetchUserData(telegramId) {
-        try {
-            const res = await fetch(`${SERVER_URL}/api/user/${telegramId}`, {
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json' }
-            });
-            if (res.ok) {
-                const data = await res.json();
-                userPoints      = data.points       || 0;
-                userOrdersCount = data.orders_count || 0;
-            }
-        } catch (e) {
-            // Сервер недоступен — баллы остаются 0, всё остальное работает
-            console.log('Server unavailable, points set to 0');
+    function setAvatar(name, photoUrl) {
+        const letter = (Array.from(name || '')[0] || 'Y').toUpperCase().replace(/[<&]/g, 'Y');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#6A1B29"/><text x="50" y="67" font-size="48" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#E3C27E">${letter}</text></svg>`;
+        const img = document.getElementById('user-avatar');
+        const fallback = 'data:image/svg+xml,' + encodeURIComponent(svg);
+        img.onerror = () => { img.onerror = null; img.src = fallback; };
+        img.src = photoUrl || fallback;
+    }
+
+    function setUser(id, name, photoUrl) {
+        isUserLoggedIn = true;
+        userId = String(id);
+        userName = name || (currentLang === 'ru' ? 'Гость' : 'Guest');
+        setAvatar(userName, photoUrl);
+        const field = document.getElementById('cust-name');
+        if (!field.value && name) field.value = name;
+    }
+
+    function initTelegramUser() {
+        const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+        if (u) {
+            setUser(u.id, u.first_name, u.photo_url);
+        } else {
+            userName = currentLang === 'ru' ? 'Гость' : 'Guest';
+            setAvatar(userName);
         }
         updateProfileUI();
+        fetchUserData();
+    }
+
+    async function fetchUserData() {
+        const auth = authHeader();
+        if (!auth) return;
+        try {
+            const res = await fetch(SERVER_URL + '/api/me', { headers: { 'Authorization': auth }, cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!isUserLoggedIn) setUser(data.id, data.name);
+            userPoints      = data.points       || 0;
+            userOrdersCount = data.orders_count || 0;
+            updateProfileUI();
+        } catch (e) {
+            // Сервер недоступен: меню и заказ работают, просто без бонусов
+            console.log('Profile server unavailable');
+        }
     }
 
     function copyTgId() {
@@ -839,14 +844,12 @@
         const ordersCountEl = document.getElementById('user-orders-count');
         if (ordersCountEl) ordersCountEl.innerText = userOrdersCount;
 
-        const bonusRow = document.getElementById('bonus-spend-row');
         const checkbox = document.getElementById('use-bonus-checkbox');
 
         // Dashboard всегда виден
         document.getElementById('profile-login-view').style.display = 'none';
         document.getElementById('profile-dashboard-view').style.display = 'block';
         document.getElementById('header-points-display').style.visibility = isUserLoggedIn ? 'visible' : 'hidden';
-        if (bonusRow) bonusRow.style.display = (isUserLoggedIn && userPoints > 0) ? 'flex' : 'none';
         if (!isUserLoggedIn && checkbox) checkbox.checked = false;
         updateCartUI();
     }
@@ -1013,16 +1016,11 @@
             subtotalPrice += cartItem(id).price * cart[id];
         }
         
-        let bonusDiscount = 0;
-        const useBonusCheckbox = document.getElementById('use-bonus-checkbox');
-        
-        if (isUserLoggedIn && useBonusCheckbox && useBonusCheckbox.checked) {
-            bonusDiscount = Math.min(userPoints, subtotalPrice);
-            document.getElementById('row-bonus-discount').style.display = 'flex';
-            document.getElementById('cart-bonus-discount').innerText = bonusDiscount;
-        } else {
-            document.getElementById('row-bonus-discount').style.display = 'none';
-        }
+        const bonusDiscount = availableBonus();
+        document.getElementById('row-bonus-discount').style.display = bonusDiscount > 0 ? 'flex' : 'none';
+        document.getElementById('cart-bonus-discount').innerText = money(bonusDiscount);
+        document.getElementById('bonus-spend-row').style.display =
+            (isUserLoggedIn && userPoints > 0 && totalItems > 0 && !isSadaqaOnly()) ? 'flex' : 'none';
 
         const DELIVERY_FEE = 15;
         const deliveryFee = (orderType === 'delivery' && subtotalPrice > 0 && !isSadaqaOnly()) ? DELIVERY_FEE : 0;
@@ -1052,7 +1050,7 @@
 
         updateSadaqaFields();
         document.getElementById('cart-subtotal').innerText = subtotalPrice;
-        document.getElementById('cart-total').innerText = finalTotal;
+        document.getElementById('cart-total').innerText = money(finalTotal);
     }
 
     function showMenu() {
@@ -1092,6 +1090,7 @@
         setNavActive('nav-profile');
         window.scrollTo(0, 0);
         updateProfileUI();
+        fetchUserData(); // свежий баланс
     }
 
     function setNavActive(id) {
@@ -1117,13 +1116,8 @@
 
         document.getElementById('btn-submit-order-page').style.display = 'flex';
         
-        if (isUserLoggedIn) {
-            document.getElementById('bonus-spend-row').style.display = 'flex';
-            document.getElementById('checkout-avail-points').innerText = userPoints;
-        } else {
-            document.getElementById('bonus-spend-row').style.display = 'none';
-        }
-        
+        document.getElementById('checkout-avail-points').innerText = userPoints;
+
         let html = '';
         for (let id in cart) {
             const item = cartItem(id);
@@ -1190,15 +1184,11 @@
             subtotal += item.price * cart[id];
         }
 
-        let bonusDiscount = 0;
-        const useBonusCheckbox = document.getElementById('use-bonus-checkbox');
-        if (isUserLoggedIn && useBonusCheckbox && useBonusCheckbox.checked) {
-            bonusDiscount = Math.min(userPoints, subtotal);
-        }
+        const bonusDiscount = availableBonus();
 
         const DELIVERY_FEE = 15;
         const deliveryFee = (orderType === 'delivery' && !sadaqaOnly) ? DELIVERY_FEE : 0;
-        let total = subtotal + deliveryFee - bonusDiscount;
+        let total = Number(money(subtotal + deliveryFee - bonusDiscount));
 
         // Ключ — готовое русское название: бот выводит его в группу как есть,
         // поэтому при смене меню bot.py править не нужно
@@ -1223,7 +1213,7 @@
             total_pay:     total,
             payment:       selectedPayment,
             lang:          currentLang,
-            telegram_id:   userId   || null,
+            telegram_id:   userId || null,
             telegram_username: window.Telegram?.WebApp?.initDataUnsafe?.user?.username || null
         };
 
@@ -1255,7 +1245,7 @@
             try {
                 const res = await fetch(SERVER_URL + '/api/order', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'Authorization': authHeader() || '' },
                     body: JSON.stringify(dataToSend),
                     signal: ctrl.signal
                 });

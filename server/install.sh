@@ -3,10 +3,10 @@
 #   curl -fsSL https://raw.githubusercontent.com/ktoaziza-jpg/yurt-menu/main/server/install.sh -o install.sh && bash install.sh
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
-RAW=https://raw.githubusercontent.com/ktoaziza-jpg/yurt-menu/main/server
+RAW=https://raw.githubusercontent.com/ktoaziza-jpg/yurt-menu/${REF:-main}/server
 
 apt-get -o DPkg::Lock::Timeout=300 update -q
-apt-get -o DPkg::Lock::Timeout=300 install -yq python3-venv curl
+apt-get -o DPkg::Lock::Timeout=300 install -yq python3-venv curl caddy
 id yurt &>/dev/null || useradd --system --home /opt/yurt-bot --shell /usr/sbin/nologin yurt
 mkdir -p /opt/yurt-bot /var/lib/yurt-bot
 curl -fsSL "$RAW/bot.py" -o /opt/yurt-bot/bot.py
@@ -37,6 +37,15 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 U
+# HTTPS для кабинета с бонусами. Адрес должен совпадать с SERVER_URL в index.html
+IP=$(curl -fsS4 https://api.ipify.org)
+cat > /etc/caddy/Caddyfile <<C
+${IP//./-}.nip.io {
+	reverse_proxy /api/* 127.0.0.1:8080
+}
+C
+systemctl enable caddy
+systemctl restart caddy
 systemctl daemon-reload
 systemctl enable yurt-bot
 systemctl restart yurt-bot
