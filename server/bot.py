@@ -564,6 +564,7 @@ async def main():
         try:
             logging.info("Бот запускается...")
             await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
+            break   # штатная остановка (перезапуск службы), а не сбой
         except Exception as e:
             logging.error(f"Сбой: {e}. Рестарт через 5 сек...")
             await asyncio.sleep(5)
