@@ -16,6 +16,7 @@ chown -R yurt:yurt /var/lib/yurt-bot
 
 if [ ! -f /etc/yurt-bot.env ]; then
   read -rsp "Вставьте НОВЫЙ токен бота и нажмите Enter (символы не видны): " T </dev/tty; echo
+  T=$(printf '%s' "$T" | tr -cd 'A-Za-z0-9_:-')   # убираем невидимые символы от вставки
   (umask 077; printf 'BOT_TOKEN=%s\n' "$T" > /etc/yurt-bot.env)
 fi
 
