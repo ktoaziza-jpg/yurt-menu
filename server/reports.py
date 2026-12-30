@@ -1,9 +1,10 @@
-"""Отчётность, база гостей и рассылки. Доступ: только администраторы группы заказов."""
+"""Отчётность, база гостей и рассылки. Доступ: только люди из REPORT_USERS (/etc/yurt-bot.env)."""
 import asyncio
 import html
 import io
 import json
 import logging
+import os
 import time
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
@@ -73,24 +74,29 @@ def save_details(order_id, name, phone, payment, subtotal, delivery, items, lang
         (name, phone, payment, subtotal, delivery, json.dumps(items, ensure_ascii=False), lang, int(test), order_id))
 
 # ─── ДОСТУП ───────────────────────────────────────────────────────────────────
-_admins = {"at": 0.0, "ids": set()}
+def allowed():
+    """REPORT_USERS=123456,username1,username2 -> (номера Telegram, имена). Пусто — доступа нет ни у кого."""
+    items = [x.strip().lstrip("@").lower() for x in os.environ.get("REPORT_USERS", "").split(",") if x.strip()]
+    return {int(x) for x in items if x.isdigit()}, {x for x in items if not x.isdigit()}
 
-async def admin_ids() -> set:
-    """Администраторы группы заказов. Убрали человека из администраторов — доступ пропал через 5 минут."""
-    if time.monotonic() - _admins["at"] > 300 or not _admins["ids"]:
-        members = await B.bot.get_chat_administrators(B.ORDERS_GROUP_ID)
-        _admins.update(at=time.monotonic(), ids={m.user.id for m in members if not m.user.is_bot})
-    return _admins["ids"]
+def staff_ids() -> set:
+    """Кто уже подтверждён: заданные номером и те, чьё имя привязано к номеру."""
+    ids, names = allowed()
+    return ids | {int(v) for k, v in rows("SELECT key, value FROM meta WHERE key LIKE 'staff:%'") if k[6:] in names}
 
-async def is_admin(user_id: int) -> bool:
-    try:
-        return user_id in await admin_ids()
-    except Exception as e:
-        logging.error(f"Не удалось проверить администратора: {e}")
+async def is_admin(user) -> bool:
+    """Имя в Telegram можно сменить и отдать другому, поэтому при первом входе привязываем его к номеру."""
+    if user.id in staff_ids():
+        return True
+    name = (user.username or "").lower()
+    if name not in allowed()[1] or not run("INSERT OR IGNORE INTO meta VALUES (?, ?)", (f"staff:{name}", str(user.id))):
         return False
+    logging.info(f"Доступ к отчёту привязан: {name}")
+    await set_staff_commands(user.id)
+    return True
 
 async def deny(message):
-    await message.answer("Это раздел для администраторов группы заказов. Попросите владельца группы сделать вас администратором.")
+    await message.answer("Этот раздел открыт только руководству ресторана.")
 
 # ─── РАСЧЁТ ОТЧЁТА (один на всё: страница, Excel и сообщения) ──────────────────
 def dish_name(key: str) -> str:
@@ -289,7 +295,7 @@ async def api_guard(request):
             return None
     except Exception:
         return None
-    return tg_id if await is_admin(tg_id) else None
+    return tg_id if await is_admin(user) else None
 
 def period(request):
     today = date.today().isoformat()
@@ -328,7 +334,7 @@ def admin_menu():
 
 @router.message(Command("report"), F.chat.type == "private")
 async def report_cmd(message: types.Message):
-    if not await is_admin(message.from_user.id):
+    if not await is_admin(message.from_user):
         return await deny(message)
     note = "\n\nОтчёт начнёт собираться с 1 января 2027." if date.today().isoformat() < REPORT_START else ""
     await message.answer("<b>Кабинет ресторана</b>\nЗаказы, гости, популярные блюда и часы." + note, parse_mode="HTML", reply_markup=admin_menu())
@@ -336,7 +342,7 @@ async def report_cmd(message: types.Message):
 @router.message(Command("test"), F.chat.type == "private")
 async def test_cmd(message: types.Message):
     uid = message.from_user.id
-    if not await is_admin(uid):
+    if not await is_admin(message.from_user):
         return await deny(message)
     B.upsert_user(uid, message.from_user.username or "", message.from_user.full_name)
     on = not is_test_user(uid)
@@ -351,12 +357,7 @@ async def test_cmd(message: types.Message):
 async def stats_cmd(message: types.Message):
     if message.chat.id != B.ORDERS_GROUP_ID:
         return
-    today, arg = date.today(), (message.text.split() + [""])[1].lower()
-    days, title = (7, "За 7 дней") if arg in ("week", "неделя") else (30, "За 30 дней") if arg in ("month", "месяц") else (1, "Сегодня")
-    if today.isoformat() < REPORT_START:
-        return await message.reply("Отчёт начнёт собираться с 1 января 2027.")
-    r = await asyncio.to_thread(build_report, (today - timedelta(days=days - 1)).isoformat(), today.isoformat(), False)
-    await message.reply(text_report(title, r), parse_mode="HTML", reply_markup=await report_link())
+    await message.reply("Отчёт открывается в личном чате с ботом.", reply_markup=await report_link())
 
 async def report_link():
     me = await B.bot.me()       # в группе страницу открыть нельзя, поэтому ссылка ведёт в личный чат с ботом
@@ -438,14 +439,14 @@ async def broadcast_cmd(chat_id: int, user_id: int, state: FSMContext):
 
 @router.message(Command("broadcast"), F.chat.type == "private")
 async def broadcast_msg(message: types.Message, state: FSMContext):
-    if not await is_admin(message.from_user.id):
+    if not await is_admin(message.from_user):
         return await deny(message)
     await broadcast_cmd(message.chat.id, message.from_user.id, state)
 
 @router.callback_query(F.data.startswith("bc_"))
 async def broadcast_step(callback: types.CallbackQuery, state: FSMContext):
-    if not await is_admin(callback.from_user.id):
-        return await callback.answer("Только для администраторов", show_alert=True)
+    if not await is_admin(callback.from_user):
+        return await callback.answer("Доступ только у руководства", show_alert=True)
     data, chat = callback.data, callback.message.chat.id
     if data == "bc_start":
         await callback.answer()
@@ -492,7 +493,7 @@ def news_buttons(user_id, lang):
 
 @router.message(StateFilter(Broadcast.content), F.chat.type == "private")
 async def broadcast_content(message: types.Message, state: FSMContext):
-    if not await is_admin(message.from_user.id):
+    if not await is_admin(message.from_user):
         return await state.clear()
     if not (message.text or message.photo or message.video or message.animation):
         return await message.answer("Подойдёт текст, фото или видео. Пришлите ещё раз.")
@@ -544,7 +545,7 @@ async def send_broadcast(chat, status_id, author, d):
         except Exception:
             await B.bot.send_message(chat, text, parse_mode="HTML")
 
-# ─── АВТОМАТИЧЕСКИЕ ОТЧЁТЫ В ГРУППУ ───────────────────────────────────────────
+# ─── АВТОМАТИЧЕСКИЕ ОТЧЁТЫ (в личные чаты, не в группу) ───────────────────────────────────────────
 MONTHS = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"]
 
 def due_reports(now: datetime):
@@ -566,7 +567,11 @@ async def send_due_reports(now=None):
             continue
         r = await asyncio.to_thread(build_report, a.isoformat(), b.isoformat(), False)
         if r["kpi"]["orders"] or r["kpi"]["sadaqa"] or not key.startswith("day:"):      # пустой день не присылаем
-            await B.bot.send_message(B.ORDERS_GROUP_ID, text_report(title, r), parse_mode="HTML", reply_markup=await report_link())
+            for uid in staff_ids():
+                try:
+                    await B.bot.send_message(uid, text_report(title, r), parse_mode="HTML", reply_markup=admin_menu())
+                except Exception as e:      # человек ещё не запускал бота
+                    logging.warning(f"Автоотчёт не дошёл до {uid}: {e}")
         run("INSERT OR REPLACE INTO meta VALUES (?, ?)", (key, datetime.now().isoformat()))
 
 async def reports_loop():
@@ -577,18 +582,21 @@ async def reports_loop():
             logging.error(f"Автоотчёт не отправился: {e}", exc_info=True)
         await asyncio.sleep(60)
 
-async def setup_admin_commands(base):
-    """Команды администратора видит только администратор."""
-    extra = [BotCommand(command="report", description="📊 Отчёт и база гостей"), BotCommand(command="broadcast", description="📣 Рассылка"),
-             BotCommand(command="test", description="🧪 Мои заказы: тест или настоящие")]
+STAFF_COMMANDS = [BotCommand(command="report", description="📊 Отчёт и база гостей"), BotCommand(command="broadcast", description="📣 Рассылка"),
+                  BotCommand(command="test", description="🧪 Мои заказы: тест или настоящие")]
+_base_commands = []
+
+async def set_staff_commands(user_id: int):
+    """Команды отчёта в меню бота видят только те, у кого есть доступ."""
     try:
-        for uid in await admin_ids():
-            try:
-                await B.bot.set_my_commands(extra + base, scope=BotCommandScopeChat(chat_id=uid))
-            except TelegramBadRequest:
-                pass        # ещё не писал боту
+        await B.bot.set_my_commands(STAFF_COMMANDS + _base_commands, scope=BotCommandScopeChat(chat_id=user_id))
     except Exception as e:
-        logging.warning(f"Команды администраторов не обновились: {e}")
+        logging.warning(f"Команды для {user_id} не обновились: {e}")
+
+async def setup_admin_commands(base):
+    _base_commands[:] = base
+    for uid in staff_ids():
+        await set_staff_commands(uid)
 
 def setup(bot_module, app=None):
     global B

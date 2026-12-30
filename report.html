@@ -85,7 +85,7 @@ async function load() {
   try {
     const r = await fetch(url('/api/report'), { headers: head(), cache: 'no-store' });
     if (n !== req) return;
-    if (r.status === 403) error = 'Отчёт видят только администраторы группы заказов. Откройте его в Telegram: напишите боту /report.';
+    if (r.status === 403) error = 'Нет доступа. Отчёт открыт только руководству ресторана: напишите боту /report.';
     else if (!r.ok) error = 'Не получилось загрузить отчёт. Попробуйте ещё раз.';
     else R = await r.json();
   } catch { if (n !== req) return; error = 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'; }
