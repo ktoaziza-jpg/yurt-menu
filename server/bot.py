@@ -6,12 +6,15 @@ import os
 import logging
 import json
 import sqlite3
+import sys
 from datetime import datetime, timedelta
 from aiohttp import web
-from aiogram import Bot, Dispatcher, types, F
+from aiogram import Bot, Dispatcher, Router, types, F
 from aiogram.filters import CommandStart, Command
 from aiogram.utils.web_app import safe_parse_webapp_init_data
 from aiogram.types import WebAppInfo, BotCommand, BotCommandScopeAllPrivateChats, InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
+
+import reports     # отчёт, база гостей, рассылки
 
 # ─── НАСТРОЙКИ ────────────────────────────────────────────────────────────────
 TOKEN           = os.environ["BOT_TOKEN"]   # токен хранится только на сервере: /etc/yurt-bot.env
@@ -45,6 +48,7 @@ def money(v: float) -> str:
 
 bot = Bot(token=TOKEN)
 dp  = Dispatcher()
+last = Router()     # обработчик «любое сообщение»: проверяется последним
 
 MENU_NAMES_RU = {
     's1':'Соленые огурцы','s2':'Витаминный салат','s3':'Огурцы по-корейски',
@@ -136,6 +140,8 @@ def init_db():
         c.execute("ALTER TABLE users ADD COLUMN lang TEXT")
     conn.commit()
     conn.close()
+    reports.setup(sys.modules[__name__])
+    reports.migrate()
     logging.info("БД инициализирована.")
 
 def upsert_user(telegram_id: int, username: str, full_name: str):
@@ -390,6 +396,7 @@ def make_api_app():
     app.router.add_options('/api/orders', lambda r: web.Response(status=200))
     app.router.add_options('/api/me',    lambda r: web.Response(status=200))
     app.router.add_options('/api/order', lambda r: web.Response(status=200))
+    reports.setup(sys.modules[__name__], app)
     app.router.add_options('/api/health',             lambda r: web.Response(status=200))
     return app
 
@@ -412,6 +419,8 @@ LANG_BUTTONS = InlineKeyboardMarkup(inline_keyboard=[[
 @dp.message(CommandStart(), F.chat.type == "private")
 async def start_cmd(message: types.Message):
     u = message.from_user
+    if (message.text or "").split()[1:] == ["report"]:      # кнопка «Подробный отчёт» из группы
+        return await reports.report_cmd(message)
     upsert_user(u.id, u.username or "", u.full_name)
     text = (
         f"<b>Добро пожаловать в YURT, {html.escape(u.first_name)}!</b>\n"
@@ -455,6 +464,7 @@ async def process_language(callback: types.CallbackQuery):
         "📦 تصلك حالة الطلب هنا في المحادثة")
     await callback.answer()
     await bot.send_message(u.id, text, parse_mode="HTML", reply_markup=menu_keyboard(u.id, lang))
+    await reports.ask_news(u.id, lang)
 
 @dp.message(Command("menu"), F.chat.type == "private")
 async def menu_cmd(message: types.Message):
@@ -565,6 +575,12 @@ async def process_order(data: dict, tg_user: types.User, answer):
             json.dumps(items_for_db, ensure_ascii=False), tg_user.username or "", full_name
         )
 
+        test = reports.is_test_user(tg_id)
+        prices_ru = {i.get('name'): i.get('price') for i in items_list}
+        reports.save_details(order_id, customer_name, customer_phone, 'card' if payment == 'card' else 'cash', subtotal_val, delivery_val,
+                             [{"name": i.get('name'), "qty": i.get('qty', 1), "price": i.get('price')} for i in items_list] if len(prices_ru) == len(items_for_db)
+                             else [], user_lang, test)
+
         # ── Формируем сообщение в группу ───────────────────────────────────
         total_qty = sum(display_cart.values())
         prices     = {i.get('name'): i.get('price') for i in items_list}
@@ -601,7 +617,7 @@ async def process_order(data: dict, tg_user: types.User, answer):
             where_block = f"📍 {html.escape(str(customer_addr))}\n"
         elif fulfillment == 'pickup':
             where_block = f"⏱ Заберёт: <b>{customer_time}</b>\n"
-        report = (
+        report = ("🧪 <b>ТЕСТ, НЕ ГОТОВИТЬ</b>\n\n" if test else "") + (
             f"🔔 <b>ЗАКАЗ №{order_id}</b> · <b>{fulf_label}</b>\n\n"
             f"👤 {customer_name} · {tg_link} ({username_str})\n"
             f"📞 <code>{customer_phone}</code>\n"
@@ -673,6 +689,7 @@ async def process_order(data: dict, tg_user: types.User, answer):
             f"{spent_line}⭐ بعد اكتمال الطلب ستحصل على <b>{earn} ريال</b> كرصيد مكافآت.")
         await answer(ok_text, parse_mode="HTML",
                      reply_markup=InlineKeyboardMarkup(inline_keyboard=[[support_button(user_lang)]]))
+        await reports.ask_news(tg_id, user_lang)
 
 
 @dp.callback_query(F.data.startswith("status_"))
@@ -783,84 +800,7 @@ async def handle_status(callback: types.CallbackQuery):
                              f"❌ <b>Order{num} has been cancelled</b>\nIf you have questions, message us.",
                              f"❌ <b>تم إلغاء الطلب{num_ar}</b>\nإذا كانت لديك أسئلة، راسلنا.") + back, [[support_button(lang)]])
 
-@dp.message(Command("stats"))
-async def show_stats(message: types.Message):
-    if message.chat.id != ORDERS_GROUP_ID:
-        return
-
-    args   = message.text.split()
-    period = "week" if len(args) > 1 and args[1].lower() in ["week","неделя"] else "day"
-
-    try:
-        conn = get_conn(); c = conn.cursor(); now = datetime.now()
-        if period == "day":
-            filt   = f"{now.strftime('%Y-%m-%d')}%"
-            title  = "за сегодня"
-            c.execute("SELECT COUNT(*), SUM(total_price), MAX(timestamp) FROM orders WHERE status != 'cancelled' AND timestamp LIKE ?", (filt,))
-        else:
-            since  = (now - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
-            title  = "за последние 7 дней"
-            c.execute("SELECT COUNT(*), SUM(total_price), MAX(timestamp) FROM orders WHERE status != 'cancelled' AND timestamp >= ?", (since,))
-
-        count, total_sum, last_ts = c.fetchone()
-        if not count:
-            await message.reply(f"📊 <b>Статистика {title}</b>\n\nЗаказов пока нет.", parse_mode="HTML")
-            conn.close(); return
-
-        total_sum = total_sum or 0
-        avg       = total_sum / count
-
-        # Последний заказ
-        last_str = "—"
-        if last_ts:
-            diff = now - datetime.strptime(last_ts, "%Y-%m-%d %H:%M:%S")
-            m    = int(diff.total_seconds() // 60)
-            last_str = f"{m} мин назад" if m < 60 else f"{m//60} ч {m%60} мин назад"
-
-        # Топ блюд
-        if period == "day":
-            c.execute("SELECT items_json FROM orders WHERE status != 'cancelled' AND timestamp LIKE ?", (filt,))
-        else:
-            c.execute("SELECT items_json FROM orders WHERE status != 'cancelled' AND timestamp >= ?", (since,))
-
-        dish_counts = {}
-        for (ij,) in c.fetchall():
-            try:
-                for iid, qty in json.loads(ij).items():
-                    nm = MENU_NAMES_RU.get(iid, iid)
-                    dish_counts[nm] = dish_counts.get(nm, 0) + qty
-            except: pass
-
-        top = sorted(dish_counts.items(), key=lambda x: x[1], reverse=True)[:3]
-        top_text = "".join(f"{i+1}. {nm} — {qty} шт\n" for i,(nm,qty) in enumerate(top)) or "Нет данных\n"
-
-        # Топ клиентов
-        c.execute("""
-            SELECT full_name, COUNT(*) as cnt, SUM(total_price) as rev
-            FROM orders WHERE status != 'cancelled' AND """ + ("timestamp LIKE ?" if period=="day" else "timestamp >= ?") + """
-            GROUP BY user_id ORDER BY cnt DESC LIMIT 3
-        """, (filt if period=="day" else since,))
-        top_clients = c.fetchall()
-        clients_text = "".join(f"• {fn or '—'}: {cnt} заказ(ов) / {rev:.0f} SAR\n"
-                               for fn,cnt,rev in top_clients) or "Нет данных\n"
-        conn.close()
-
-        report = (
-            f"📊 <b>Статистика {title}</b>\n\n"
-            f"🛒 <b>Заказов:</b> {count}\n"
-            f"💰 <b>Выручка:</b> {total_sum:.0f} SAR\n"
-            f"🧾 <b>Средний чек:</b> {avg:.0f} SAR\n"
-            f"⏳ <b>Последний заказ:</b> {last_str}\n\n"
-            f"🏆 <b>Топ блюд:</b>\n{top_text}\n"
-            f"👥 <b>Активные клиенты:</b>\n{clients_text}"
-        )
-        await message.reply(report, parse_mode="HTML")
-
-    except Exception as e:
-        logging.error(f"Ошибка статистики: {e}", exc_info=True)
-        await message.reply("Не удалось загрузить статистику.")
-
-@dp.message(F.chat.type == "private")
+@last.message(F.chat.type == "private")
 async def any_message(message: types.Message):
     """Клиент просто написал боту: не молчим, а подсказываем, куда идти."""
     u = message.from_user
@@ -872,15 +812,18 @@ async def any_message(message: types.Message):
     await message.answer(tr(lang, "По вопросам напишите нашему сотруднику:", "For questions, message our team:", "للاستفسارات راسل فريقنا:"),
                          reply_markup=InlineKeyboardMarkup(inline_keyboard=[[support_button(lang)]]))
 
+dp.include_routers(reports.router, last)
+
 async def setup_commands():
     scope = BotCommandScopeAllPrivateChats()
-    en = [("menu", "Open the menu"), ("orders", "My orders and bonuses"), ("help", "Address, hours, contacts"), ("language", "Change language")]
-    ru = [("menu", "Открыть меню"), ("orders", "Мои заказы и бонусы"), ("help", "Адрес, часы, контакты"), ("language", "Сменить язык")]
-    ar = [("menu", "افتح القائمة"), ("orders", "طلباتي ورصيدي"), ("help", "العنوان وأوقات العمل والتواصل"), ("language", "تغيير اللغة")]
+    en = [("menu", "Open the menu"), ("orders", "My orders and bonuses"), ("help", "Address, hours, contacts"), ("news", "Offers and news"), ("language", "Change language")]
+    ru = [("menu", "Открыть меню"), ("orders", "Мои заказы и бонусы"), ("help", "Адрес, часы, контакты"), ("news", "Акции и новинки"), ("language", "Сменить язык")]
+    ar = [("menu", "افتح القائمة"), ("orders", "طلباتي ورصيدي"), ("help", "العنوان وأوقات العمل والتواصل"), ("news", "العروض والجديد"), ("language", "تغيير اللغة")]
     try:
         await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in en], scope=scope)
         await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in ru], scope=scope, language_code="ru")
         await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in ar], scope=scope, language_code="ar")
+        await reports.setup_admin_commands([BotCommand(command=c, description=d) for c, d in ru])
     except Exception as e:
         logging.warning(f"Команды не обновились: {e}")
 
@@ -899,7 +842,7 @@ async def main():
     logging.info(f"API-сервер запущен на порту {API_PORT}")
 
     await setup_commands()
-    reviews = asyncio.create_task(review_loop())   # ссылка нужна, чтобы задача не пропала
+    background = [asyncio.create_task(review_loop()), asyncio.create_task(reports.reports_loop())]   # ссылки нужны, чтобы задачи не пропали
 
     while True:
         try:

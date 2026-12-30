@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>YURT · Отчёт</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --pom:#6A1B29; --pom-d:#521420; --gold:#E3C27E; --brass:#8a6a33; --linen:#F4EFEA; --linen2:#EBE3DA; --card:#FFFDFA; --ink:#221816; --muted:#6f625c; --line:#ddd2c6; --ok:#2c5f36; --bad:#a3261b;
+  --serif:'Cormorant Garamond',Georgia,serif; --nav:calc(60px + env(safe-area-inset-bottom,0px)); }
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body { font:500 14px/1.45 'Montserrat',system-ui,sans-serif; font-variant-numeric:lining-nums; color:var(--ink); background:var(--linen); padding-bottom:calc(var(--nav) + 20px); }
+body.lock { overflow:hidden; }
+button,input,select { font:inherit; color:inherit; } button { border:0; background:none; cursor:pointer; }
+[hidden] { display:none!important; } :focus-visible { outline:2px solid var(--brass); outline-offset:2px; }
+.wrap { max-width:680px; margin:0 auto; padding:0 14px; }
+.top { background:var(--pom); color:var(--card); padding:16px 0 18px; }
+.top .wrap { display:flex; align-items:center; gap:14px; } .top img { height:44px; } .top h1 { font:700 30px/1 var(--serif); } .top p { font-size:12px; color:#f0dfd6; margin-top:4px; }
+.per { position:sticky; top:0; z-index:20; background:var(--linen); border-bottom:1px solid var(--line); }
+.chips { display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; padding:9px 14px; max-width:680px; margin:0 auto; } .chips::-webkit-scrollbar { display:none; }
+.chips button { flex:none; height:38px; padding:0 14px; border-radius:19px; font-size:13px; font-weight:600; color:var(--muted); } .chips button.on { background:var(--pom); color:var(--card); }
+.dates { display:flex; gap:10px; padding:0 14px 10px; max-width:680px; margin:0 auto; } .dates label { flex:1; font-size:12px; color:var(--muted); } .dates input { width:100%; height:42px; border:1px solid var(--line); border-radius:12px; background:var(--card); padding:0 10px; font-size:16px; }
+h2 { font:700 25px/1.05 var(--serif); color:var(--pom); } .sec { margin-top:26px; } .sec > .h { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.sub { color:var(--muted); font-size:13px; margin:-5px 0 12px; }
+.box { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; }
+.hero { background:var(--pom); color:#f0dfd6; border:0; margin-top:16px; } .hero b { display:block; font-size:42px; line-height:1.1; font-weight:700; color:var(--gold); margin:6px 0 4px; } .hero b small { font-size:18px; }
+.dl { font-size:13px; font-weight:600; } .up { color:var(--ok); } .down { color:var(--bad); } .hero .up,.hero .down,.hero .dl { color:#f0dfd6; }
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; } .tile span { color:var(--muted); font-size:13px; } .tile b { display:block; font-size:25px; line-height:1.2; font-weight:700; margin-top:2px; } .tile .dl { display:block; min-height:19px; color:var(--muted); font-size:12px; }
+.note { background:#f6e6c3; color:#5d4310; border-radius:16px; padding:13px 15px; margin-top:16px; font-weight:600; font-size:13px; }
+.seg { display:inline-flex; background:var(--linen2); border-radius:12px; padding:3px; } .seg button { height:34px; padding:0 13px; border-radius:9px; font-size:13px; font-weight:600; color:var(--muted); } .seg button.on { background:var(--card); color:var(--pom); }
+.plot { position:relative; height:150px; display:flex; align-items:flex-end; gap:2px; border-bottom:1px solid var(--line); }
+.plot .c { flex:1; height:100%; display:flex; align-items:flex-end; justify-content:center; position:relative; min-width:0; } .plot .c i { width:100%; max-width:26px; background:var(--pom); border-radius:4px 4px 0 0; min-height:0; } .plot .c.on i,.plot .c:hover i { background:var(--brass); }
+.ax { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:6px; } .max { position:absolute; top:-4px; left:0; font-size:11px; color:var(--muted); background:var(--card); padding-right:5px; z-index:1; }
+.gl { position:absolute; left:0; right:0; top:4px; border-top:1px dashed var(--line); }
+.tip { margin-top:10px; min-height:20px; font-size:13px; font-weight:600; } .tip em { font-style:normal; color:var(--muted); font-weight:500; }
+.heat { display:grid; gap:2px; } .heat span { font-size:11px; color:var(--muted); display:grid; place-items:center; } .heat button { height:30px; border-radius:5px; background:var(--linen2); } .heat button.on { outline:2px solid var(--ink); outline-offset:-2px; }
+.lg { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); margin-top:10px; } .lg i { width:20px; height:10px; border-radius:3px; }
+.bars > div { padding:9px 0; border-top:1px solid var(--linen2); } .bars > div:first-child { border:0; padding-top:0; } .bars > div:last-child { padding-bottom:0; }
+.bars p { display:flex; justify-content:space-between; gap:12px; font-weight:600; } .bars p small { color:var(--muted); font-weight:500; font-size:13px; white-space:nowrap; } .bars i { display:block; height:8px; border-radius:0 4px 4px 0; background:var(--pom); margin-top:6px; min-width:2px; }
+.btn { width:100%; min-height:52px; border-radius:15px; background:var(--pom); color:var(--card); font-weight:700; margin-top:12px; padding:0 16px; } .btn.line { background:none; border:1.5px solid var(--pom); color:var(--pom); } .btn:disabled { opacity:.6; } a.btn { display:grid; place-items:center; text-decoration:none; }
+.link { color:var(--pom); font-weight:700; font-size:13px; min-height:36px; }
+.find { width:100%; height:48px; border:1px solid var(--line); border-radius:15px; background:var(--card); padding:0 16px; font-size:16px; } .flt { margin:0 -14px; } .flt .chips { padding:10px 14px; } .flt .chips button { background:var(--linen2); } .flt .chips button.on { background:var(--pom); }
+.sort { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px; margin-bottom:8px; } .sort select { height:38px; border:1px solid var(--line); border-radius:11px; background:var(--card); padding:0 8px; font-size:14px; }
+.p { width:100%; text-align:left; display:flex; gap:12px; align-items:center; padding:13px 0; border-top:1px solid var(--linen2); } .p:first-child { border:0; padding-top:2px; } .p:last-child { padding-bottom:2px; } .p > div:first-child { flex:1; min-width:0; } .p b { display:block; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .p small { color:var(--muted); font-size:12px; display:block; } .p .r { text-align:right; white-space:nowrap; }
+.tag { display:inline-block; padding:2px 8px; border-radius:7px; background:var(--linen2); font-size:11px; font-weight:600; margin-top:4px; } .tag.regular { background:#f6e6c3; color:#5d4310; } .tag.sleep { background:#f3d9d5; color:#7c1d14; } .tag.yes { background:#dcead9; color:#2c5230; }
+.nav { position:fixed; left:0; right:0; bottom:0; height:var(--nav); padding-bottom:env(safe-area-inset-bottom,0px); background:var(--card); border-top:1px solid var(--line); z-index:30; } .nav div { max-width:680px; height:60px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); } .nav button { font-weight:600; color:var(--muted); position:relative; } .nav button.on { color:var(--pom); font-weight:700; } .nav button.on::before { content:""; position:absolute; top:0; left:28%; right:28%; height:3px; background:var(--pom); border-radius:0 0 3px 3px; }
+.over { position:fixed; inset:0; z-index:50; background:rgba(34,24,22,.55); display:flex; align-items:flex-end; justify-content:center; } .sheet { width:100%; max-width:680px; max-height:88vh; overflow:auto; background:var(--linen); border-radius:24px 24px 0 0; padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px)); } .sheet h2 { font-size:30px; overflow-wrap:anywhere; } .kv { display:flex; justify-content:space-between; gap:16px; padding:9px 0; border-top:1px solid var(--linen2); } .kv:first-child { border:0; } .kv span { color:var(--muted); } .kv b { text-align:right; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.empty { text-align:center; color:var(--muted); padding:34px 16px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="assets/logo-light.png" alt="YURT"><div><h1>Отчёт</h1><p id="range"></p></div></div></header>
+<div class="per" id="per"></div>
+<main class="wrap" id="app"></main>
+<nav class="nav"><div id="nav"></div></nav>
+<div id="modal"></div>
+<script>
+const SERVER_URL = 'https://138-68-183-6.nip.io', START = '2027-01-01';
+const tg = window.Telegram?.WebApp, $ = i => document.getElementById(i);
+const WD = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'], WDL = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const GROUP = { start:'Не заказывал', one:'1 заказ', repeat:'Повторный', regular:'Постоянный', sleep:'Давно не был' };
+const LANG = { ru:'Русский', en:'English', ar:'العربية' }, KIND = { delivery:'Доставка', pickup:'Самовывоз', sadaqa:'Садака' };
+const STATUS = { new:'Ждёт', accepted:'Готовится', delivering:'Передан курьеру', ready:'Готов', cancelled:'Отменён' };
+const PER = { today:'Сегодня', w:'7 дней', m:'30 дней', month:'Этот месяц', all:'Всё время', own:'Даты' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => Math.round(v).toLocaleString('ru-RU').replace(/\u00a0/g, ' '), sar = v => num(v) + ' SAR';
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : [2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? b : c;
+const zakaz = n => n + ' ' + plural(n, 'заказ', 'заказа', 'заказов'), day = d => d.slice(8,10) + '.' + d.slice(5,7), full = d => day(d) + '.' + d.slice(0,4);
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Riyadh' }).format(new Date());
+const shift = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0,10); };
+let tab = 'main', per = 'month', own = { from: START, to: today() }, R = null, error = '', metric = 'orders', pick = null, cell = null, allDishes = false, q = '', grp = '', sort = 'sum', shown = 50, req = 0;
+
+function span() {
+  const t = today();
+  return { today:[t,t], w:[shift(t,-6),t], m:[shift(t,-29),t], month:[t.slice(0,8)+'01',t], all:[START,t], own:[own.from,own.to] }[per];
+}
+const url = p => { const [a,b] = span(); return `${SERVER_URL}${p}?from=${a}&to=${b}`; };
+const head = () => ({ Authorization: 'tma ' + (tg?.initData || '') });
+async function load() {
+  const n = ++req; R = null; error = ''; pick = cell = null; draw();
+  try {
+    const r = await fetch(url('/api/report'), { headers: head(), cache: 'no-store' });
+    if (n !== req) return;
+    if (r.status === 403) error = 'Отчёт видят только администраторы группы заказов. Откройте его в Telegram: напишите боту /report.';
+    else if (!r.ok) error = 'Не получилось загрузить отчёт. Попробуйте ещё раз.';
+    else R = await r.json();
+  } catch { if (n !== req) return; error = 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'; }
+  draw();
+}
+const delta = (a, b) => { if (!R.prev || !b) return ''; const p = Math.round((a - b) / b * 100); return p ? `<span class="${p > 0 ? 'up' : 'down'}">${p > 0 ? '↑' : '↓'} ${Math.abs(p)}%</span> к прошлому` : 'как раньше'; };
+const tile = (l, v, k) => `<div class="box tile"><span>${l}</span><b>${v}</b><span class="dl">${k ? delta(R.kpi[k], R.prev?.[k]) : ''}</span></div>`;
+
+function buckets() {                       // длинный период показываем по неделям или месяцам
+  const D = R.days;
+  if (D.length <= 45) return D.map(x => ({ ...x, l: day(x.d), t: WD[(new Date(x.d + 'T12:00Z').getUTCDay() + 6) % 7] + ', ' + full(x.d) }));
+  const by = D.length <= 200 ? 7 : 0, out = [];
+  for (const x of D) {
+    const k = by ? Math.floor(D.indexOf(x) / 7) : x.d.slice(0,7), last = out.at(-1);
+    if (last?.k === k) { last.orders += x.orders; last.sum += x.sum; last.end = x.d; } else out.push({ k, d: x.d, end: x.d, orders: x.orders, sum: x.sum });
+  }
+  return out.map(x => ({ ...x, l: day(x.d), t: full(x.d) + ' — ' + full(x.end) }));
+}
+function daysChart() {
+  const B = buckets(), m = Math.max(...B.map(x => x[metric === 'orders' ? 'orders' : 'sum']), 1), val = x => metric === 'orders' ? x.orders : x.sum;
+  const x = pick != null ? B[pick] : null;
+  return `<div class="box"><div class="plot"><span class="gl"></span><span class="max">${num(m)}${metric === 'sum' ? ' SAR' : ''}</span>${B.map((x,i) => `<button class="c ${i === pick ? 'on' : ''}" data-a="day" data-v="${i}" aria-label="${x.t}: ${zakaz(x.orders)}, ${sar(x.sum)}"><i style="height:${val(x) / m * 94}%"></i></button>`).join('')}</div>
+    <div class="ax"><span>${B[0].l}</span>${B.length > 2 ? `<span>${B[B.length >> 1].l}</span>` : ''}${B.length > 1 ? `<span>${B.at(-1).l}</span>` : ''}</div>
+    <p class="tip">${x ? `${x.t} <em>· ${zakaz(x.orders)} на ${sar(x.sum)}</em>` : '<em>Нажмите на столбик, чтобы увидеть день</em>'}</p></div>`;
+}
+const SHADE = ['#EBE3DA','#E3C6BF','#C98F8C','#A14E57','#6A1B29'];
+function heatChart() {
+  const H = R.heat, hours = [...Array(24).keys()].filter(h => h >= 11 && h < 23 || H.some(r => r[h])), m = Math.max(...H.flat(), 1);
+  const best = []; H.forEach((r,d) => r.forEach((n,h) => n && best.push([n,d,h]))); best.sort((a,b) => b[0] - a[0]);
+  const byH = hours.map(h => [H.reduce((s,r) => s + r[h], 0), h]).sort((a,b) => b[0] - a[0])[0];
+  const [cd, ch] = cell || [];
+  return `<p class="sub">Чаще всего с ${byH[1]}:00 до ${byH[1] + 1}:00. Самое активное время: ${WDL[best[0][1]].toLowerCase()}, ${best[0][2]}:00.</p>
+    <div class="box"><div class="heat" style="grid-template-columns:24px repeat(${hours.length},minmax(0,1fr))"><span></span>${hours.map(h => `<span>${h}</span>`).join('')}
+    ${H.map((r,d) => `<span>${WD[d]}</span>` + hours.map(h => `<button data-a="cell" data-v="${d}-${h}" class="${cd === d && ch === h ? 'on' : ''}" style="background:${SHADE[r[h] ? Math.max(1, Math.ceil(r[h] / m * 4)) : 0]}" aria-label="${WDL[d]}, ${h}:00: ${zakaz(r[h])}"></button>`).join('')).join('')}</div>
+    <div class="lg">меньше ${SHADE.map(c => `<i style="background:${c}"></i>`).join('')} больше</div>
+    <p class="tip">${cell ? `${WDL[cd]}, ${ch}:00–${ch + 1}:00 <em>· ${zakaz(H[cd][ch])}</em>` : '<em>Нажмите на клетку, чтобы увидеть число заказов</em>'}</p></div>`;
+}
+const bars = list => { const m = Math.max(...list.map(x => x[1]), 1); return `<div class="box bars">${list.map(([n,v,s]) => `<div><p><span>${esc(n)}</span><small>${s}</small></p><i style="width:${v / m * 100}%"></i></div>`).join('')}</div>`; };
+function mainPage() {
+  const k = R.kpi, base = R.customers.length, subs = R.customers.filter(c => c.news === 'yes' && !c.blocked).length;
+  const soon = today() < START ? `<p class="note">Отчёт начнёт собираться с 1 января 2027. Тестовые заказы сюда не попадают.</p>` : '';
+  const act = `<div class="sec two"><button class="btn line" data-a="excel" style="margin:0">Прислать Excel</button><button class="btn" data-a="send" style="margin:0">Сделать рассылку</button></div>`;
+  const people = `<div class="sec"><div class="h"><h2>База гостей</h2><button class="link" data-a="tab" data-v="people">Открыть</button></div><div class="tiles" style="margin:0">${tile('Запустили бота', base)}${tile('Согласны на рассылку', subs)}</div></div>`;
+  if (!k.orders) return soon + (soon ? '' : `<div class="box empty" style="margin-top:16px">За этот период заказов не было.${k.sadaqa ? `<br>Садака: ${k.sadaqa} на ${sar(k.sadaqa_sum)}` : ''}</div>`) + people + act;
+  const pct = n => Math.round(n / k.orders * 100) + '%', part = (a) => a.filter(x => x[1]).map(([n,v]) => [n, v, `${zakaz(v)} · ${pct(v)}`]);
+  const dishes = R.dishes.slice(0, allDishes ? 999 : 8);
+  return `<div class="box hero">Сумма заказов<b>${num(k.revenue)} <small>SAR</small></b><span class="dl">${delta(k.revenue, R.prev?.revenue)}</span></div>
+    <div class="tiles">${tile('Заказов', num(k.orders), 'orders')}${tile('Средний чек', sar(k.avg), 'avg')}${tile('Гостей', num(k.customers), 'customers')}${tile('Из них новых', num(k.new), 'new')}</div>
+    <div class="sec"><div class="h"><h2>По дням</h2><div class="seg"><button data-a="metric" data-v="orders" class="${metric === 'orders' ? 'on' : ''}">Заказы</button><button data-a="metric" data-v="sum" class="${metric === 'sum' ? 'on' : ''}">Сумма</button></div></div>${daysChart()}</div>
+    <div class="sec"><div class="h"><h2>Когда заказывают</h2></div>${heatChart()}</div>
+    <div class="sec"><div class="h"><h2>Популярные блюда</h2></div>${bars(dishes.map(d => [d.name, d.qty, `${d.qty} шт${d.sum ? ' · ' + sar(d.sum) : ''}`]))}${R.dishes.length > 8 ? `<button class="btn line" data-a="dishes">${allDishes ? 'Свернуть' : `Показать все: ${R.dishes.length}`}</button>` : ''}</div>
+    <div class="sec"><div class="h"><h2>Как заказывают</h2></div>${bars(part([['Доставка',k.delivery],['Самовывоз',k.pickup]]))}<div style="height:10px"></div>${bars(part([['Наличные',k.cash],['Карта',k.card]]))}<div style="height:10px"></div>${bars(part(Object.entries(R.langs).sort((a,b) => b[1] - a[1]).map(([l,n]) => [LANG[l] || l, n])))}</div>
+    <div class="sec"><div class="h"><h2>Ещё</h2></div><div class="box"><div class="kv"><span>Отменено заказов</span><b>${k.cancelled}</b></div><div class="kv"><span>Списано бонусов</span><b>${sar(k.bonus)}</b></div><div class="kv"><span>Садака</span><b>${k.sadaqa ? `${k.sadaqa} на ${sar(k.sadaqa_sum)}` : 'не было'}</b></div></div></div>
+    ${people}${act}`;
+}
+const when = c => c.last ? `последний ${day(c.last)}` : `в боте с ${c.since ? full(c.since) : '—'}`;
+function peopleList() {
+  const s = q.trim().toLowerCase(), dig = s.replace(/\D/g, '');
+  const L = R.customers.filter(c => (!grp || (grp === 'news' ? c.news === 'yes' && !c.blocked : c.group === grp)) && (!s || (c.name + ' ' + c.username).toLowerCase().includes(s) || dig.length > 2 && c.phone.replace(/\D/g, '').includes(dig)));
+  L.sort({ sum: (a,b) => b.sum - a.sum, orders: (a,b) => b.orders - a.orders, last: (a,b) => b.last.localeCompare(a.last), name: (a,b) => a.name.localeCompare(b.name, 'ru') }[sort]);
+  return `<div class="sort"><span>Найдено: ${L.length}</span><select data-a="none" id="sort" aria-label="Сортировка">${Object.entries({ sum:'По сумме', orders:'По числу заказов', last:'Недавние', name:'По имени' }).map(([k,v]) => `<option value="${k}" ${k === sort ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    ${L.length ? `<div class="box">${L.slice(0, shown).map(c => `<button class="p" data-a="guest" data-v="${c.id}"><div><b>${esc(c.name)}</b><small>${c.phone ? esc(c.phone) + ' · ' : ''}${when(c)}</small><span class="tag ${c.group}">${GROUP[c.group]}</span></div><div class="r"><b>${sar(c.sum)}</b><small>${zakaz(c.orders)}</small></div></button>`).join('')}</div>${L.length > shown ? '<button class="btn line" data-a="more">Показать ещё</button>' : ''}` : '<div class="box empty">Здесь пока никого нет.</div>'}`;
+}
+function peoplePage() {
+  const n = f => R.customers.filter(f).length;
+  const F = [['', 'Все', R.customers.length], ['news', 'Согласны на рассылку', n(c => c.news === 'yes' && !c.blocked)], ['regular', 'Постоянные', n(c => c.group === 'regular')], ['repeat', 'Повторные', n(c => c.group === 'repeat')], ['one', '1 заказ', n(c => c.group === 'one')], ['sleep', 'Давно не были', n(c => c.group === 'sleep')], ['start', 'Не заказывали', n(c => c.group === 'start')]];
+  return `<div class="sec" style="margin-top:18px"><h2 style="margin-bottom:6px">База гостей</h2><p class="sub" style="margin-top:0">За всё время с 1 января, выбранный период на неё не влияет.</p><input class="find" id="q" placeholder="Имя или телефон" aria-label="Поиск гостя" value="${esc(q)}">
+    <div class="flt"><div class="chips">${F.map(([k,l,c]) => `<button data-a="grp" data-v="${k}" class="${k === grp ? 'on' : ''}">${l} ${c}</button>`).join('')}</div></div><div id="plist">${peopleList()}</div>
+    <button class="btn" data-a="send">Сделать рассылку</button></div>`;
+}
+function ordersPage() {
+  const O = R.orders || [];
+  return `<div class="sec" style="margin-top:18px"><h2 style="margin-bottom:12px">Заказы</h2>${O.length ? `<div class="box">${O.map(o => `<div class="p"><div><b>№${o.id} · ${esc(o.name)}</b><small>${day(o.time)}, ${o.time.slice(11)} · ${KIND[o.kind] || ''} · ${STATUS[o.status] || ''}</small><small style="margin-top:4px;color:var(--ink)">${o.items.map(([n,c]) => esc(n) + ' × ' + c).join(', ')}</small></div><div class="r"><b>${sar(o.sum)}</b></div></div>`).join('')}</div>${O.length === 300 ? '<p class="sub" style="margin-top:12px">Показаны последние 300. Выберите период короче, чтобы увидеть остальные.</p>' : ''}` : '<div class="box empty">За этот период заказов не было.</div>'}</div>`;
+}
+function guest(id) {
+  const c = R.customers.find(x => x.id == id), kv = (a,b) => b ? `<div class="kv"><span>${a}</span><b>${b}</b></div>` : '';
+  document.body.classList.add('lock'); try { tg.BackButton.show(); } catch {}
+  $('modal').innerHTML = `<div class="over" data-a="shut"><div class="sheet" role="dialog" aria-modal="true" data-a="none"><h2>${esc(c.name)}</h2><p style="margin:8px 0 14px"><span class="tag ${c.group}">${GROUP[c.group]}</span> <span class="tag ${c.news === 'yes' && !c.blocked ? 'yes' : ''}">${c.blocked ? 'Заблокировал бота' : { yes:'Согласен на рассылку', no:'Без рассылок', '':'О рассылке не ответил' }[c.news]}</span></p>
+    <div class="box">${kv('Телефон', esc(c.phone))}${kv('Telegram', c.username && '@' + esc(c.username))}${kv('Язык', LANG[c.lang])}${kv('Заказов', String(c.orders))}${c.orders ? kv('Сумма', sar(c.sum)) + kv('Средний чек', sar(c.avg)) + kv('Любимое блюдо', esc(c.dish)) + kv('Обычно заказывает в', c.hour + ':00') + kv('Первый заказ', full(c.first)) + kv('Последний заказ', full(c.last) + (c.ago ? `, ${c.ago} ${plural(c.ago,'день','дня','дней')} назад` : '')) : ''}${kv('Бонусы', sar(c.points))}${kv('В боте с', c.since && full(c.since))}</div>
+    ${c.username ? `<button class="btn" data-a="write" data-v="${esc(c.username)}">Написать в Telegram</button>` : ''}<button class="btn line" data-a="shut">Закрыть</button></div></div>`;
+}
+function draw() {
+  const [a,b] = R ? [R.from, R.to] : span();
+  $('range').textContent = today() < START ? 'с 1 января 2027' : a === b ? full(a) : `${full(a)} — ${full(b)}`;
+  $('per').innerHTML = `<div class="chips">${Object.entries(PER).map(([k,v]) => `<button data-a="per" data-v="${k}" class="${k === per ? 'on' : ''}">${v}</button>`).join('')}</div>${per === 'own' ? `<div class="dates"><label>С<input type="date" id="d1" min="${START}" value="${own.from}"></label><label>По<input type="date" id="d2" min="${START}" value="${own.to}"></label></div>` : ''}`;
+  $('nav').innerHTML = [['main','Обзор'],['people','Гости'],['orders','Заказы']].map(([k,v]) => `<button data-a="tab" data-v="${k}" class="${k === tab ? 'on' : ''}">${v}</button>`).join('');
+  $('app').innerHTML = error ? `<div class="box empty" style="margin-top:20px">${error}<button class="btn line" data-a="reload">Обновить</button></div>` : !R ? '<div class="box empty" style="margin-top:20px">Загружаю…</div>' : { main: mainPage, people: peoplePage, orders: ordersPage }[tab]();
+}
+const say = t => { try { tg.showAlert(t); } catch { alert(t); } };
+const A = {
+  per: v => { per = v; v === 'own' ? draw() : load(); }, tab: v => { tab = v; shown = 50; draw(); scrollTo(0,0); }, metric: v => { metric = v; draw(); }, day: v => { pick = +v; draw(); }, cell: v => { cell = v.split('-').map(Number); draw(); },
+  dishes: () => { allDishes = !allDishes; draw(); }, grp: v => { grp = v; shown = 50; const x = document.querySelector('.flt .chips').scrollLeft; draw(); document.querySelector('.flt .chips').scrollLeft = x; }, more: () => { shown += 50; $('plist').innerHTML = peopleList(); }, guest, reload: load, none: () => {},
+  shut: () => { $('modal').innerHTML = ''; document.body.classList.remove('lock'); try { tg.BackButton.hide(); } catch {} },
+  write: u => { try { tg.openTelegramLink('https://t.me/' + u); } catch { open('https://t.me/' + u); } },
+  send: () => say('Закройте отчёт и отправьте боту команду /broadcast. Он проведёт по шагам.'),
+  excel: async (_, el) => {
+    el.disabled = true; el.textContent = 'Готовлю…';
+    let ok = false; try { ok = (await fetch(url('/api/report/export'), { method:'POST', headers: head() })).ok; } catch {}
+    el.disabled = false; el.textContent = 'Прислать Excel';
+    say(ok ? 'Готово. Файл пришёл вам в чат с ботом.' : 'Файл не отправился. Попробуйте ещё раз.');
+  }
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el) A[el.dataset.a](el.dataset.v, el); });
+document.addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.value; shown = 50; $('plist').innerHTML = peopleList(); } });
+document.addEventListener('change', e => {
+  if (e.target.id === 'sort') { sort = e.target.value; $('plist').innerHTML = peopleList(); }
+  if (e.target.id === 'd1' || e.target.id === 'd2') { own = { from: $('d1').value || START, to: $('d2').value || today() }; if (own.from <= own.to) load(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') A.shut(); });
+try { tg.ready(); tg.expand(); tg.setHeaderColor('#6A1B29'); tg.setBackgroundColor('#F4EFEA'); tg.BackButton.onClick(A.shut); } catch {}
+load();
+</script>
+</body>
+</html>
